@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00d2ff"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff3cc8"/></marker>
+  </defs>
+  <rect width="960" height="420" fill="#0a1118"/>
+  <text x="30" y="42" fill="#fff" font-size="22" font-weight="700">Sterowanie w V4.0 (działa) i tryby planowane</text>
+  <text x="30" y="66" fill="#879baa" font-size="13">Dłoń jest „aktywna”, gdy jest 28–210 mm nad zeskanowanym blatem; bez klikania i dotykania stołu</text>
+
+  <!-- one hand -->
+  <rect x="30" y="90" width="290" height="208" rx="8" fill="#0e1a24" stroke="#00d2ff"/>
+  <text x="46" y="117" fill="#00d2ff" font-size="15" font-weight="700">1 dłoń = ORBIT</text>
+  <ellipse cx="175" cy="190" rx="30" ry="18" fill="#e9b48a"/>
+  <path d="M110,190 A65,40 0 0 1 240,190" fill="none" stroke="#00d2ff" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+  <g fill="#c9d6de" font-size="12">
+    <text x="46" y="246">przycisk myszy wciśnięty + ruch</text>
+    <text x="46" y="264">względny kursora (wzmocnienie 2,35)</text>
+    <text x="46" y="282" fill="#879baa">przycisk zależy od profilu aplikacji</text>
+  </g>
+
+  <!-- two hands -->
+  <rect x="340" y="90" width="290" height="208" rx="8" fill="#0e1a24" stroke="#ff3cc8"/>
+  <text x="356" y="117" fill="#ff3cc8" font-size="15" font-weight="700">2 dłonie = ZOOM</text>
+  <ellipse cx="430" cy="180" rx="26" ry="16" fill="#e9b48a"/>
+  <ellipse cx="540" cy="180" rx="26" ry="16" fill="#e9b48a"/>
+  <line x1="410" y1="210" x2="560" y2="210" stroke="#ff3cc8" stroke-width="3" marker-end="url(#m)" marker-start="url(#m)"/>
+  <g fill="#c9d6de" font-size="12">
+    <text x="356" y="246">rozsuwanie = przybliż, zsuwanie = oddal</text>
+    <text x="356" y="264">kółko myszy ±120 co 8 px zmiany</text>
+    <text x="356" y="282" fill="#ff9a9a">błąd: drag z orbitu nie jest zwalniany</text>
+  </g>
+
+  <!-- profiles -->
+  <rect x="650" y="90" width="280" height="208" rx="8" fill="#0e1a24" stroke="#1f3a4c"/>
+  <text x="666" y="117" fill="#fff" font-size="15" font-weight="700">Profile (przycisk orbitu)</text>
+  <g font-size="12" fill="#c9d6de">
+    <text x="666" y="146">WINDOWS ............ środkowy</text>
+    <text x="666" y="168">FUSION 360 ......... środkowy</text>
+    <text x="666" y="190">TINKERCAD .......... prawy</text>
+    <text x="666" y="212">ORCASLICER ......... prawy</text>
+    <text x="666" y="234">BAMBU STUDIO ....... prawy</text>
+    <text x="666" y="268" fill="#879baa">zoom zawsze kółkiem myszy</text>
+  </g>
+
+  <!-- planned -->
+  <rect x="30" y="310" width="900" height="90" rx="8" fill="#0e1a24" stroke="#1f3a4c" stroke-dasharray="6 4"/>
+  <text x="46" y="336" fill="#fff" font-size="14" font-weight="700">Planowane tryby (przełączane bez restartu)</text>
+  <g font-size="12" fill="#c9d6de">
+    <text x="46" y="360">3D ORBIT (obecny) · AIR MOUSE (kursor + PUSH = klik) · TOUCH SURFACE (dotyk blatu przez kalibrację 3D)</text>
+    <text x="46" y="380">GESTURE COMMANDS (PUSH / PULL / SWIPE → akcje, z V4.2) · CUSTOM (własne przypisania, czułość, histereza, cooldown)</text>
+  </g>
+</svg>
