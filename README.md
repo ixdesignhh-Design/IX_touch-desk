@@ -4,7 +4,14 @@
 
 Autor: Irek Halk · IX AI Software
 
-![Stanowisko — blat z wyświetlonym Tinkercadem](docs/img/stanowisko_blat.jpg)
+<p align="center">
+<img src="docs/media/demo_orbit.gif" width="300" alt="Obracanie modelu 3D w Tinkercadzie dłonią nad blatem">
+&nbsp;
+<img src="docs/media/stanowisko_z_gory.jpg" width="420" alt="Stanowisko z góry: monitory, Kinect na ramieniu, obraz projektora na blacie">
+</p>
+
+<p align="center"><i>Obracanie modelu w Tinkercadzie dłonią w powietrzu nad blatem · stanowisko z góry</i><br>
+Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href="docs/media/demo_orbit_2.mp4">demo 2</a> · więcej zdjęć w <a href="docs/GALERIA.md">galerii</a></p>
 
 > **Stan projektu (12.2026):** gałąź `main` zawiera kod **V4.0**, czyli ostatnią wersję potwierdzoną jako działająca. Zawiera też dokumentację i plan prac. V4.0 ma znany błąd krytyczny: **zawiesza się po ok. 5 minutach**. Przyczyna jest zdiagnozowana, opis w [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md). Naprawa to pierwsze zadanie na liście ([docs/04_ROADMAPA.md](docs/04_ROADMAPA.md)).
 
@@ -44,16 +51,17 @@ Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_D
 | Element | Model / wersja | Uwagi |
 |---|---|---|
 | Sensor | Kinect v1 (Xbox 360) | z zasilaczem/adapterem USB; najlepiej port USB 2.0 |
-| Projektor | Vivitek D795WT | rzut na blat; rozdzielczość robocza 1024×768 |
+| Projektor | BenQ MP620P (natywnie 1024×768) | zawieszony pod sufitem, rzut z góry na blat |
+| Odległość Kinect → blat | ok. 0,85–1,0 m | z diagnostyki: MIN/MAX ≈ 800–998 mm |
 | System | Windows 10 x64 | |
 | Sterownik i biblioteka | **Kinect for Windows SDK 1.8** | `C:\Program Files\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll` |
 | Kompilacja | .NET SDK (np. 8.x) + .NET Framework 4.8 Developer Pack | projekt targetuje `net48`, x64 |
 | Edytor | VS Code | gotowe zadanie *Build + Run* w `.vscode/tasks.json` |
 
 <p>
-<img src="docs/img/stanowisko_przod.jpg" width="32%" alt="Stanowisko od przodu: Kinect nad monitorem">
-<img src="docs/img/stanowisko_bok.jpg" width="32%" alt="Stanowisko z boku">
-<img src="docs/img/stanowisko_blat.jpg" width="32%" alt="Obraz z projektora na blacie">
+<img src="docs/media/kinect_montaz.jpg" width="32%" alt="Kinect v1 na ramieniu nad monitorem, pochylony w stronę blatu">
+<img src="docs/media/projektor_benq_mp620p.jpg" width="32%" alt="Projektor BenQ MP620P zawieszony pod sufitem">
+<img src="docs/media/tinkercad_na_blacie.jpg" width="32%" alt="Tinkercad wyświetlony na blacie">
 </p>
 
 > ⚠️ **Sterowniki:** jeśli na tym samym komputerze instalowana była piaskownica AR **Magic Sand** (libfreenect + Zadig), Zadig mógł podmienić sterownik Kinecta na WinUSB/libusb. Wtedy Kinect SDK 1.8 nie widzi sensora albo działa niestabilnie. W *Menedżerze urządzeń* Kinect powinien być widoczny jako urządzenia „Kinect for Windows” od Microsoftu.
@@ -162,6 +170,7 @@ Szczegóły i kryteria ukończenia: [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md).
 | [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md) | które rozwiązania z piaskownicy AR przenosimy i jak |
 | [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | plan prac z kryteriami ukończenia |
 | [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 |
+| [docs/GALERIA.md](docs/GALERIA.md) | zdjęcia stanowiska, zrzuty aplikacji, filmy |
 | [calibration/README.md](calibration/README.md) | plansze kalibracyjne A4 |
 
 ## Inspiracje i licencje
