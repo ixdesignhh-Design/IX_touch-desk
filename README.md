@@ -179,6 +179,7 @@ All files below are in Polish.
 | [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | work plan with completion criteria |
 | [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 |
 | [docs/GALERIA.md](docs/GALERIA.md) | workstation photos, app screenshots, videos |
+| [docs/PRZENIESIENIE_CZATU.md](docs/PRZENIESIENIE_CZATU.md) | project handoff note for a new chat: verified facts, decisions, next step |
 | [calibration/README.md](calibration/README.md) | A4 calibration boards |
 
 ## Credits and licensing

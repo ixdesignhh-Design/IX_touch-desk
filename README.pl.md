@@ -174,6 +174,7 @@ Szczegóły i kryteria ukończenia: [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md).
 | [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | plan prac z kryteriami ukończenia |
 | [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 |
 | [docs/GALERIA.md](docs/GALERIA.md) | zdjęcia stanowiska, zrzuty aplikacji, filmy |
+| [docs/PRZENIESIENIE_CZATU.md](docs/PRZENIESIENIE_CZATU.md) | notatka przekazania projektu do nowego czatu: fakty, decyzje, następny krok |
 | [calibration/README.md](calibration/README.md) | plansze kalibracyjne A4 |
 
 ## Inspiracje i licencje
