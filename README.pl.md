@@ -14,8 +14,7 @@ Autor: Irek Halk · IX AI Software
 
 <p align="center"><i>Obracanie modelu w Tinkercadzie dłonią w powietrzu nad blatem · stanowisko z góry</i><br>
 Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href="docs/media/demo_orbit_2.mp4">demo 2</a> · więcej zdjęć w <a href="docs/GALERIA.md">galerii</a></p>
-
-> **Stan projektu (12.2026):** gałąź `main` zawiera kod **V4.0**, czyli ostatnią wersję potwierdzoną jako działająca. Zawiera też dokumentację i plan prac. V4.0 ma znany błąd krytyczny: **zawiesza się po ok. 5 minutach**. Przyczyna jest zdiagnozowana, opis w [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md). Naprawa to pierwsze zadanie na liście ([docs/04_ROADMAPA.md](docs/04_ROADMAPA.md)).
+> **Stan projektu (12.2026):** ta gałąź, `v5.0-beta`, zawiera **V5.0 BETA**. To przebudowa rdzenia obróbki, która usuwa przyczynę zawieszania V4.0 i dodaje kalibrację 3D, tryby sterowania, nowy interfejs i Vector Trace. **V5.0 BETA nie była jeszcze testowana na sprzęcie.** Do tej pory została skompilowana, sprawdzona 49 testami syntetycznymi i uruchomiona w trybie symulacji. Gałąź `main` nadal zawiera **V4.0**, ostatnią wersję potwierdzoną jako działająca na stanowisku. Procedura testu na sprzęcie: [docs/06_V5_0_BETA.md](docs/06_V5_0_BETA.md).
 
 ---
 
@@ -26,11 +25,12 @@ Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a
 3. [Instalacja i uruchomienie](#instalacja-i-uruchomienie)
 4. [Pierwsze uruchomienie krok po kroku](#pierwsze-uruchomienie-krok-po-kroku)
 5. [Sterowanie](#sterowanie)
-6. [Struktura repozytorium](#struktura-repozytorium)
-7. [Znane problemy](#znane-problemy)
-8. [Plan rozwoju](#plan-rozwoju)
-9. [Dokumentacja szczegółowa](#dokumentacja-szczegółowa)
-10. [Inspiracje i licencje](#inspiracje-i-licencje)
+6. [Vector Trace](#vector-trace)
+7. [Struktura repozytorium](#struktura-repozytorium)
+8. [Znane ograniczenia](#znane-ograniczenia)
+9. [Plan rozwoju](#plan-rozwoju)
+10. [Dokumentacja szczegółowa](#dokumentacja-szczegółowa)
+11. [Inspiracje i licencje](#inspiracje-i-licencje)
 
 ---
 
@@ -38,15 +38,16 @@ Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a
 
 ![Schemat stanowiska](docs/img/01_setup_side_view.svg)
 
-1. **Kinect v1** podaje dwa strumienie: kolorowy obraz RGB 640×480 i mapę głębi 320×240, czyli odległość każdego punktu od kamery w mm, po 30 klatek na sekundę.
-2. Po starcie program **skanuje pusty blat** przez 90 klatek i zapamiętuje, w jakiej odległości jest stół w każdym pikselu.
-3. W każdej kolejnej klatce szuka pikseli **18–220 mm bliżej kamery niż blat**. Tak powstaje maska rzeczy nad stołem. Program łączy sąsiednie piksele w „plamy” i bierze dwie największe jako dłonie.
-4. Dłoń 28–210 mm nad blatem jest aktywna:
-   - **jedna dłoń** = obracanie widoku 3D (program wciska przycisk myszy i przesuwa kursor),
-   - **dwie dłonie** = zoom (rozsuwanie/zsuwanie dłoni generuje kółko myszy).
-5. Okno **Projector Surface** wyznacza obszar rzutowany na blat. Kalibracja 4-punktowa wiąże piksele głębi z obrazem projektora.
+1. **Kinect v1** podaje dwa strumienie po 30 klatek na sekundę: obraz kolorowy RGB 640×480 i mapę głębi 320×240 (odległość kamery od każdego punktu w mm). Handlery SDK tylko kopiują dane. Cała obróbka działa w osobnym wątku w tle, a okno pokazuje tylko najnowszy wynik, więc wolna obróbka nie może już zawiesić interfejsu.
+2. Po starcie program **skanuje pusty blat**. Skan jest odrzucany, jeśli coś się rusza, i automatycznie ponawiany. Do blatu dopasowywana jest **płaszczyzna 3D**, z której wynika pochylenie i odległość Kinecta. Wysokość dłoni jest mierzona **prostopadle do blatu**, a nie wzdłuż osi kamery.
+3. Piksele nad blatem są grupowane w plamy. Plama jest **dłonią** tylko wtedy, gdy wchodzi od krawędzi obszaru roboczego (ramię). Pozostałe plamy to **przedmioty**; przedmiot nieruchomy przez ok. 5 s staje się częścią tła. Dłonie zachowują tożsamość między klatkami i mają etykiety L/P.
+4. Dla każdej dłoni program wyznacza czubek palca, wysokość dłoni (mediana w promieniu 75 mm od czubka) i kontakt z blatem. Na tej podstawie działa wybrany **tryb sterowania**.
+5. **Kalibracja projektora** wyświetla punkty na blacie, znajduje je w obrazie RGB i zamienia na punkty 3D. Wynik to homografia na płaszczyźnie blatu albo pełna macierz rzutowania 3×4, jeśli zmierzono też podniesioną płytę. Kalibracja dłonią w 4 punktach z V4.0 nadal jest dostępna.
+6. **Vector Trace** mierzy przedmioty leżące na blacie (obrys, wymiary, wysokość) i eksportuje je do SVG/DXF.
 
-Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md).
+![Docelowa architektura](docs/img/03_target_pipeline.svg)
+
+Architektura i szczegóły: [docs/06_V5_0_BETA.md](docs/06_V5_0_BETA.md). Jak działa V4.0: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md).
 
 ## Sprzęt i oprogramowanie
 
@@ -74,107 +75,127 @@ Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_D
 ```bat
 git clone https://github.com/ixdesignhh-Design/IX_touch-desk.git
 cd IX_touch-desk
+git checkout v5.0-beta
 START_IX_TOUCHDESK.bat
 ```
 
 Skrypt `setup_and_run.bat`:
-1. kopiuje `Microsoft.Kinect.dll` z instalacji Kinect SDK 1.8 do `lib\`, jeśli jej tam nie ma (DLL nie jest trzymany w repozytorium),
-2. kasuje `bin\` i `obj\` i buduje projekt: `dotnet build IXTouchDesk.csproj -c Release -p:Platform=x64`,
+1. kopiuje `Microsoft.Kinect.dll` z instalacji Kinect SDK 1.8 do `lib\`, jeśli jeszcze go tam nie ma (DLL nie jest przechowywany w repozytorium),
+2. buduje projekt: `dotnet build IXTouchDesk.csproj -c Release -p:Platform=x64`. Budowanie jest przyrostowe; `setup_and_run.bat clean` najpierw usuwa `bin\` i `obj\`,
 3. uruchamia `bin\x64\Release\net48\IXTouchDesk.exe`.
+
+**`START_SIMULATION.bat`** uruchamia program z symulowanym Kinectem (`--simulate`): pochylony blat, pudełko pojawiające się po kilku sekundach i poruszające się dłonie. Pozwala obejrzeć interfejs bez sprzętu. Sterowanie Windows pozostaje wyłączone, dopóki go nie włączysz.
 
 W VS Code wystarczy `Ctrl+Shift+B` (zadanie *Build + Run IX TouchDesk*).
 
+Ustawienia (`settings.ini`), mapa stołu, logi i telemetria są w `%LOCALAPPDATA%\IXTouchDesk\`.
+
 ## Pierwsze uruchomienie krok po kroku
 
-1. Uprzątnij blat i zabierz ręce: zaraz po starcie Kinecta program **automatycznie skanuje stół** (ok. 3 s). Postęp widać w *LIVE DIAGNOSTICS → TABLE MAP*. W razie potrzeby powtórz skan przyciskiem **01 CALIBRATE TABLE**.
-2. **02 SHOW SURFACE**: otwiera okno Projector Surface na drugim ekranie (projektorze). Rozciągnij je tak, by pokrywało obszar roboczy na blacie.
-3. **LOCK SURFACE**: blokuje rozmiar i położenie tego okna.
-4. **03 PROJECTOR CAL 4PT**: trzymaj dłoń **nad** świecącym punktem przez ok. 0,6 s, bez dotykania blatu. Kolejność: prawy dół → prawy góra → lewy góra → lewy dół.
-5. Opcjonalnie: **03 TOUCH AREA** / **+ EXCLUSION**. Klikaj lewym przyciskiem wierzchołki wielokąta na podglądzie głębi, a prawym zamknij wielokąt. Wykluczenia przydają się dla przedmiotów stale leżących na biurku.
-6. Wybierz profil aplikacji (WINDOWS / TINKERCAD / FUSION 360 / ORCASLICER / BAMBU STUDIO).
-7. Zaznacz **ENABLE WINDOWS INPUT**: od tej chwili gesty sterują myszą.
+1. Opróżnij blat i trzymaj ręce z daleka. Zaraz po starcie Kinecta program **sam skanuje blat**. Zakładka **CALIBRATION** pokazuje potem pochylenie Kinecta, odległość od blatu i płaskość. Ponowny skan: **SCAN EMPTY TABLE**.
+2. **SHOW SURFACE** otwiera okno Projector Surface. Przeciągnij je na ekran projektora, rozciągnij na obszar roboczy i naciśnij **LOCK SURFACE**.
+3. **AUTO CALIBRATION (projected dots)**: okno pokazuje kolejno 12 punktów, a kamera RGB Kinecta je odnajduje. Blat musi być pusty. Dla pełnej kalibracji 3D zaznacz też *Also measure on a raised flat board*; program poprosi o położenie płaskiej płyty o wysokości 60–150 mm. Jeśli kamera nie widzi punktów z projektora, użyj **HAND 4-POINT (legacy V4.0)**.
+4. Opcjonalnie, zakładka **AREAS**: **DRAW TOUCH AREA** / **+ EXCLUSION ZONE**. Lewy klik dodaje wierzchołki na podglądzie głębi, prawy zamyka wielokąt. Bez narysowanego obszaru obszar roboczy wynika z kalibracji projektora.
+5. Zakładka **CONTROL**: wybierz tryb sterowania i profil aplikacji, potem zaznacz **ENABLE WINDOWS INPUT**. **Ctrl+Alt+K** włącza i wyłącza sterowanie z dowolnego programu (wyłącznik awaryjny).
 
-> Zmiana **ORIENTATION / MIRROR** po skanie stołu wymaga ponownego **01 CALIBRATE TABLE** (znany błąd, patrz niżej).
+Orientacja i odbicie lustrzane zmieniają tylko podgląd, więc ich zmiana nie wymaga już ponownego skanu blatu.
 
 ## Sterowanie
 
 ![Sterowanie](docs/img/05_controls.svg)
 
-| Gest | Działanie | Jak jest realizowane |
-|---|---|---|
-| 1 dłoń nad blatem, ruch | obrót widoku (orbit) | wciśnięty prawy lub środkowy przycisk (wg profilu) + ruch kursora × 2,35 |
-| 2 dłonie, rozsuwanie | przybliżenie | kółko myszy +120 co 8 px zmiany odległości |
-| 2 dłonie, zsuwanie | oddalenie | kółko myszy −120 |
-| zabranie dłoni | koniec gestu | zwolnienie przycisków myszy |
+| Tryb | Działanie |
+|---|---|
+| **PREVIEW** | dłonie i gesty są widoczne, nic nie jest wysyłane do Windows |
+| **3D ORBIT** | jak w V4.0: 1 dłoń w ruchu = przeciąganie (orbit albo pan, jeśli zaznaczono *1 hand = PAN*), 2 dłonie rozsuwane / zsuwane = kółko myszy (zoom). Przycisk wybiera się per profil: LEFT / RIGHT / MIDDLE / SHIFT+MIDDLE / SHIFT+RIGHT (domyślnie jak w V4.0). Przycisk jest wciskany dopiero, gdy dłoń zacznie się ruszać, i zwalniany, gdy pojawi się druga dłoń |
+| **AIR MOUSE** | kursor podąża za czubkiem palca: na obraz z projektora, jeśli jest kalibracja projektora, w przeciwnym razie obszar roboczy jest rozciągany na ekran. Szybkie pchnięcie w dół = lewy klik |
+| **TOUCH** (eksperymentalny) | palec na blacie = lewy przycisk w dół, podniesienie = w górę; przeciąganie działa |
+| **GESTURES** | PUSH / PULL / SWIPE ← → ↑ ↓ wysyłają klawisze ustawione w zakładce CONTROL (np. `CTRL+Z`, `F6`) |
+
+Wysokości wykrywania (zakres aktywny i próg dotyku) ustawia się w zakładce CONTROL. Program zwalnia wyłącznie przyciski i modyfikatory, które sam wcisnął, i zwalnia wszystko, gdy dłonie znikną, przy zmianie trybu albo gdy Kinect przestanie dostarczać klatki.
+
+## Vector Trace
+
+1. Zeskanuj pusty blat, potem połóż przedmioty w obszarze roboczym i zabierz ręce z kadru.
+2. **CAPTURE OUTLINE** uśrednia 20 klatek głębi i wyznacza prawdziwy obrys zewnętrzny każdego przedmiotu (kształty wklęsłe zostają), mierzony na płaszczyźnie blatu w mm.
+3. Wynik: długość × szerokość (prostokąt o najmniejszym polu), wysokość, pole, obwód, podgląd z siatką 10 mm.
+4. **EXPORT SVG** / **EXPORT DXF** (R12, zamknięte polilinie w mm). Obrys można też wyświetlić z powrotem na blacie.
+5. **SCALE VALIDATION**: zmierz pudełko suwmiarką, wpisz wymiary, naciśnij **CHECK LARGEST**, a potem **APPLY SCALE**, żeby skorygować skalę (0,8–1,2).
+
+Jeden piksel głębi to ok. 3,3 mm blatu przy ~0,95 m, więc trzeba liczyć się z błędami rzędu kilku milimetrów, a nie z dokładnością suwmiarki. Czarne, błyszczące i przezroczyste powierzchnie mogą być niewidoczne dla Kinecta.
 
 ## Struktura repozytorium
 
 ```
 IX_touch-desk/
 ├── src/
-│   ├── Program.cs              start: splash → okno główne
-│   ├── MainForm.cs             całe jądro: Kinect, głębia, dłonie, gesty, kalibracja, UI
-│   ├── ProjectorSurfaceForm.cs okno rzutowane na blat + animacja kalibracji
-│   ├── SplashForm.cs           animowany ekran startowy IX
-│   └── AboutForm.cs            okno „O autorze”
-├── calibration/                plansze A4 z markerami ArUco (prototyp, niezintegrowane)
+│   ├── Program.cs              start: DPI, log, jedna instancja, splash → okno główne
+│   ├── Core/                   rdzeń obróbki, bez zależności od Kinecta i WinForms
+│   │   ├── DepthEngine.cs      wątek w tle: skan blatu, płaszczyzna, maski, dłonie, podglądy
+│   │   ├── ControlEngine.cs    tryby sterowania (orbit, air mouse, touch, gesty)
+│   │   ├── Geometry.cs         dopasowanie płaszczyzny (RANSAC), homografia, rzut 3×4, kontury
+│   │   ├── ProjectorMap.cs     kalibracja projektora
+│   │   ├── VectorTrace.cs      obrysy przedmiotów, wymiary, SVG/DXF
+│   │   ├── Filters.cs          filtr One Euro, detektor gestów
+│   │   ├── Settings.cs, Log.cs settings.ini, logi
+│   │   └── SimulatedSource.cs  symulowany Kinect (--simulate)
+│   ├── Kinect/KinectSource.cs  Kinect SDK 1.8, ponowne połączenie, watchdog
+│   ├── Win/WinInput.cs         SendInput, WinAPI
+│   └── UI/                     okno główne, Projector Surface, telemetria, splash, About
+├── tests/EngineTests/          testy syntetyczne rdzenia (dotnet run, Windows lub Linux)
+├── calibration/                plansze A4 z markerami ArUco (prototyp, jeszcze niezintegrowany)
 ├── docs/                       dokumentacja, analiza, plan, ilustracje
-│   └── historia/               dawne README i notatka przekazania projektu
-├── lib/                        tu trafia Microsoft.Kinect.dll (kopiowany przez skrypt)
+├── lib/                        tu trafia Microsoft.Kinect.dll (kopiuje skrypt)
 ├── IXTouchDesk.csproj          projekt SDK-style, net48, x64, WinForms
-├── setup_and_run.bat           build + uruchomienie
-└── START_IX_TOUCHDESK.bat      skrót do powyższego
+├── setup_and_run.bat           budowanie + uruchomienie
+├── START_IX_TOUCHDESK.bat      skrót do powyższego
+└── START_SIMULATION.bat        uruchomienie bez Kinecta
 ```
 
-Gałęzie archiwalne (wcześniejsze eksperymenty, **nie** są wydaniami):
+Testy rdzenia (wymagają .NET 8 SDK; Kinect niepotrzebny):
 
-| Gałąź | Zawartość |
-|---|---|
-| `archiwum/v4.2-test` | V4.0 + okno **GESTURES / HEIGHT METER** (`GestureForm.cs`): wysokość dłoni, wykres, PUSH/PULL/SWIPE tylko do podglądu |
-| `archiwum/v4.5-preview` | V4.0 + bufor podglądu „najnowsza klatka” + okno **VECTOR TRACE PRO** (`VectorTraceForm.cs`): otoczka wypukła, eksport SVG |
+```bat
+dotnet run -c Release --project tests/EngineTests
+```
 
-Obie gałęzie wychodzą z V4.0 niezależnie. **V4.5 nie zawiera zmian z V4.2.**
+Gałęzie archiwalne (wcześniejsze eksperymenty, **nie** wydania): `archiwum/v4.2-test` (okno miernika wysokości / podglądu gestów) i `archiwum/v4.5-preview` (bufor podglądu, Vector Trace z otoczką wypukłą). Ich pomysły weszły do V5.0 w przerobionej formie.
 
-## Znane problemy
+## Znane ograniczenia
 
-![Problem wątków w V4.0](docs/img/02_v4_0_threading_problem.svg)
+- **Brak testu na sprzęcie.** V5.0 BETA musi przejść test na stanowisku (30 min bez „Nie odpowiada”, głębia ≥ 25 FPS, brak wzrostu RAM/GDI w pliku CSV telemetrii), zanim zastąpi V4.0 na `main`.
+- **Minimalny zasięg Kinecta v1 to 800 mm.** Przy blacie w odległości ~950 mm dłonie są widoczne tylko do ok. 150 mm nad blatem. Wyższe zamocowanie Kinecta zwiększa ten zakres.
+- Automatyczna kalibracja projektora wymaga, żeby kamera RGB Kinecta wyraźnie widziała wyświetlane punkty. Na stanowisku nie zostało to jeszcze sprawdzone; zapasową metodą jest kalibracja dłonią w 4 punktach.
+- Plansze A4 / ArUco nie są jeszcze zintegrowane (wymaga to OpenCV). Zamiast tego skalę sprawdza się pudełkiem o znanych wymiarach.
+- Tryb TOUCH jest eksperymentalny: przy 3,3 mm na piksel głębi próg kontaktu trzeba dostroić na prawdziwym blacie.
 
-- **Zawieszanie po ok. 5 min.** Kinect SDK 1.8 wywołuje obsługę każdej klatki na wątku okna (sprawdzone dekompilacją `Microsoft.Kinect.dll`). Cała ciężka obróbka idzie więc tym samym wątkiem co interfejs, a zadania z klatkami kolejkują się szybciej, niż są wykonywane.
-- Przejście z 1 na 2 dłonie nie zwalnia przycisku myszy trzymanego przy obracaniu.
-- Przyciski SELECT / ROTATE / PAN / ZOOM i pole „Min hand height” nie mają wpływu na sterowanie.
-- Kalibracja projektora nie jest używana przez sterowanie, a jej sukces czyści TOUCH AREA.
-- Zmiana orientacji po skanie stołu psuje mapę stołu.
-- Przedmioty na biurku mogą zostać uznane za dłoń.
-- Wysokość dłoni to różnica głębi wzdłuż osi Z kamery, a nie odległość prostopadła od płaszczyzny blatu. Jest dokładna tylko wtedy, gdy Kinect patrzy idealnie pionowo w dół; przy pochyleniu błąd rośnie ku brzegom kadru.
-- Interfejs na sztywnych współrzędnych, bez obsługi skalowania DPI.
-
-Pełna lista z numerami linii: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md).
+Analiza błędów V4.0, które usuwa V5.0: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md).
 
 ## Plan rozwoju
 
-![Docelowa architektura](docs/img/03_target_pipeline.svg)
-
-1. **Stabilność:** osobny wątek przetwarzania, tylko najnowsza klatka, ponowne podłączenie Kinecta, telemetria, test ≥ 30 min.
-2. Poprawki logiczne V4.0.
-3. **Kalibracja 3D** blatu i projektora (metoda z SARndbox / Magic Sand).
-4. Przełączane tryby sterowania (3D Orbit, Air Mouse, Touch Surface, Gesture Commands, Custom).
-5. Nowy, responsywny interfejs IX z panelami RGB / Depth / Hand Mask / Height Map.
-6. Kalibracja planszami A4 (ArUco) i walidacja błędu w mm.
-7. **Vector Trace PRO:** obrys, wymiary, wysokość, SVG/DXF, rzut obrysu na blat.
+| Etap | Stan |
+|---|---|
+| 1. Stabilność: osobny wątek, tylko najnowsza klatka, ponowne połączenie, telemetria | w kodzie, czeka na test sprzętowy |
+| 2. Poprawki logiczne V4.0 | w kodzie, czeka na test sprzętowy |
+| 3. Kalibracja 3D blatu i projektora | w kodzie, czeka na test sprzętowy |
+| 4. Tryby sterowania (3D Orbit, Air Mouse, Touch, Gestures) | w kodzie, czeka na test sprzętowy |
+| 5. Nowy, responsywny interfejs IX | w kodzie, czeka na test sprzętowy |
+| 6. Plansze A4 (ArUco) i walidacja metryczna | częściowo: walidacja skali pudełkiem; ArUco nierozpoczęte |
+| 7. Vector Trace PRO | w kodzie, czeka na test sprzętowy |
 
 Szczegóły i kryteria ukończenia: [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md).
 
 ## Dokumentacja szczegółowa
 
-| Plik | Treść |
+| Plik | Zawartość |
 |---|---|
-| [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md) | dokładny opis działania V4.0 krok po kroku, z odwołaniami do kodu |
+| [docs/06_V5_0_BETA.md](docs/06_V5_0_BETA.md) | **V5.0 BETA**: architektura, zmiany, kalibracja, procedura testu na sprzęcie |
+| [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md) | jak działa V4.0, krok po kroku, z odwołaniami do kodu |
 | [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md) | analiza błędów V4.0, ocena V4.2 i V4.5 |
-| [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md) | które rozwiązania z piaskownicy AR przenosimy i jak |
+| [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md) | co i jak bierzemy z piaskownicy AR |
 | [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | plan prac z kryteriami ukończenia |
-| [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 |
-| [docs/GALERIA.md](docs/GALERIA.md) | zdjęcia stanowiska, zrzuty aplikacji, filmy |
-| [docs/PRZENIESIENIE_CZATU.md](docs/PRZENIESIENIE_CZATU.md) | notatka przekazania projektu do nowego czatu: fakty, decyzje, następny krok |
+| [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 → V5.0 BETA |
+| [docs/GALERIA.md](docs/GALERIA.md) | zdjęcia stanowiska, zrzuty programu, filmy |
+| [docs/PRZENIESIENIE_CZATU.md](docs/PRZENIESIENIE_CZATU.md) | notatka przekazania projektu do nowego czatu |
 | [calibration/README.md](calibration/README.md) | plansze kalibracyjne A4 |
 
 ## Inspiracje i licencje

@@ -1,6 +1,6 @@
 # Analiza kodu V4.0 (oraz V4.2 i V4.5)
 
-Wszystkie odwołania `MainForm.cs:NNN` dotyczą **V4.0** — pliku [`src/MainForm.cs`](../src/MainForm.cs) na gałęzi `main`.
+Wszystkie odwołania `MainForm.cs:NNN` dotyczą **V4.0** — pliku `src/MainForm.cs` na gałęzi `main` (na gałęzi `v5.0-beta` już go nie ma, patrz [06_V5_0_BETA.md](06_V5_0_BETA.md)).
 
 ![Problem wątków w V4.0](img/02_v4_0_threading_problem.svg)
 

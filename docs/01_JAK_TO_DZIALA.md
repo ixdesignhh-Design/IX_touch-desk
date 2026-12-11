@@ -1,6 +1,8 @@
 # Jak działa IX TouchDesk V4.0
 
-Opis dotyczy kodu na gałęzi `main` (V4.0). Odwołania `MainForm.cs:NNN` wskazują linie w [`src/MainForm.cs`](../src/MainForm.cs).
+Opis dotyczy kodu na gałęzi `main` (V4.0). Odwołania `MainForm.cs:NNN` wskazują linie w `src/MainForm.cs` **na gałęzi `main`**.
+
+> Na gałęzi `v5.0-beta` ten plik został zastąpiony nową architekturą (`src/Core`, `src/UI`). Opis V5.0: [06_V5_0_BETA.md](06_V5_0_BETA.md).
 
 ![Schemat stanowiska](img/01_setup_side_view.svg)
 

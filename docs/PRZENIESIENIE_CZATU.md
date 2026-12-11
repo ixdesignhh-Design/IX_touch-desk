@@ -75,18 +75,15 @@ Najważniejsze pliki:
 - Nie mylić wersji eksperymentalnych z wydaniami.
 - Pracować na osobnej gałęzi i wypychać do repozytorium. Wersję tagować dopiero po teście użytkownika.
 
-## 8. Następny krok: etap 1, stabilność
+## 8. Stan na 11.12.2026: V5.0 BETA na gałęzi `v5.0-beta`
 
-Na nowej gałęzi z `main`:
-1. Handler Kinecta tylko kopiuje piksele (`CopyPixelDataTo`) do bufora i ustawia `AutoResetEvent`. Przetwarzanie odbywa się w osobnym `Thread`, a wynik jest publikowany jako niezmienna migawka (`Interlocked.Exchange`). Liczy się tylko najnowsza klatka.
-2. UI: `System.Windows.Forms.Timer` 33–66 ms, jedna reużywana `Bitmap` na panel, `LockBits` + kopiowanie.
-3. Zmiany ustawień z UI (orientacja, próg, wielokąty) trafiają do kolejki poleceń wątku przetwarzania.
-4. `ContactSupport` usunąć z pętli wykrywania dłoni; maskę ROI/wykluczeń liczyć raz po zmianie wielokątów.
-5. `try/catch` + log do pliku; obsługa `KinectSensor.KinectSensors.StatusChanged` z ponownym startem strumieni.
-6. Telemetria (FPS, czas klatki, odrzucone klatki, RAM, liczba obiektów GDI/USER) na ekranie i w CSV.
-7. Przy okazji: zwolnienie przycisku przy przejściu 1 → 2 dłonie.
+Etapy 1–5 i 7 roadmapy są zrobione w kodzie, a etap 6 częściowo (walidacja skali pudełkiem, bez ArUco). Opis: [06_V5_0_BETA.md](06_V5_0_BETA.md).
 
-**Kryterium:** ≥ 30 min pracy z ruchem dłoni na sprzęcie użytkownika, bez „Nie odpowiada”, FPS głębi ≥ 25, RAM i GDI bez trendu wzrostowego w logu.
+- Sprawdzone: kompilacja (Linux, .NET SDK 8, referencje WinForms jak w pkt 10), 49 testów syntetycznych (`dotnet run -c Release --project tests/EngineTests`), interfejs pod Mono + Xvfb w trybie `--simulate`, 10 minut ciągłej pracy w symulacji.
+- **Nie sprawdzone: Windows i sprzęt.** Następny krok to test użytkownika według [06_V5_0_BETA.md, pkt 9](06_V5_0_BETA.md#9-test-na-stanowisku--procedura), a potem analiza jego pliku `telemetry_*.csv` i logu.
+- Tag `v5.0` dopiero po pozytywnym teście; wtedy PR `v5.0-beta` → `main`.
+
+**Kryterium etapu 1 (bez zmian):** ≥ 30 min pracy z ruchem dłoni na sprzęcie użytkownika, bez „Nie odpowiada”, FPS głębi ≥ 25, RAM i GDI bez trendu wzrostowego w logu.
 
 ## 9. Otwarte sprawy
 
@@ -102,10 +99,12 @@ Na nowej gałęzi z `main`:
 
 ```bash
 apt-get install -y dotnet-sdk-8.0
-# w kopii projektu: zastąpić <UseWindowsForms>true</UseWindowsForms> referencjami:
+# w kopii projektu (poza repozytorium): zastąpić <UseWindowsForms>true</UseWindowsForms> referencjami:
 #   <Reference Include="System.Windows.Forms"/><Reference Include="System.Drawing"/>
 # i wgrać Microsoft.Kinect.dll do lib/ (z Kinect SDK 1.8 albo z source_archives/ w paczce przekazania)
 dotnet build IXTouchDesk.csproj -c Release -p:Platform=x64
 ```
 
 `Microsoft.Kinect.dll` nie ma w repozytorium. Jest w paczce przekazania (`source_archives/`) albo w instalacji Kinect SDK 1.8.
+
+Testy rdzenia nie wymagają Kinecta ani WinForms: `dotnet run -c Release --project tests/EngineTests`.

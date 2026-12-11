@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace IXTouchDesk
+namespace IXTouchDesk.UI
 {
     public sealed class SplashForm : Form
     {
@@ -19,7 +19,7 @@ namespace IXTouchDesk
             logo.TextAlign=ContentAlignment.MiddleCenter;logo.SetBounds(0,55,720,110);Controls.Add(logo);
             sub.Text="IX AI SOFTWARE";sub.Font=new Font("Segoe UI",18,FontStyle.Bold);sub.ForeColor=Color.White;
             sub.TextAlign=ContentAlignment.MiddleCenter;sub.SetBounds(0,165,720,38);Controls.Add(sub);
-            var product=new Label{Text="TOUCHDESK  /  V4.0",Font=new Font("Segoe UI",10,FontStyle.Bold),
+            var product=new Label{Text="TOUCHDESK  /  " + IXTouchDesk.Core.AppInfo.Version,Font=new Font("Segoe UI",10,FontStyle.Bold),
                 ForeColor=Color.FromArgb(130,160,175),TextAlign=ContentAlignment.MiddleCenter};
             product.SetBounds(0,207,720,28);Controls.Add(product);
             state.Text="INITIALIZING CORE";state.Font=new Font("Consolas",9,FontStyle.Bold);state.ForeColor=Color.FromArgb(0,210,245);
@@ -40,9 +40,9 @@ namespace IXTouchDesk
             if(progress<28)state.Text="INITIALIZING CORE";
             else if(progress<55)state.Text="LOADING DEPTH / HAND ENGINE";
             else if(progress<78)state.Text="INITIALIZING SPATIAL WORKSPACE";
-            else if(progress<96)state.Text="KINECT + 3D CONTROL ONLINE";
+            else if(progress<96)state.Text="DEPTH ENGINE THREAD / 3D CALIBRATION";
             else state.Text="SYSTEM READY";
-            if(progress>=100){timer.Stop();var close=new Timer{Interval=180};close.Tick+=(s2,e2)=>{close.Stop();Close();};close.Start();}
+            if(progress>=100){timer.Stop();var close=new Timer{Interval=180};close.Tick+=(s2,e2)=>{close.Stop();close.Dispose();Close();};close.Start();}
         }
     }
 }
