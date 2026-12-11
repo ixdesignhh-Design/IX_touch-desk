@@ -1,180 +1,187 @@
 # IX TouchDesk
 
-**Interaktywne biurko z projektorem i Kinectem v1.** Obraz komputera jest rzutowany na blat, a Kinect śledzi dłonie nad blatem. Dzięki temu można gestami w powietrzu obracać i przybliżać modele w programach 3D (Tinkercad, Fusion 360, OrcaSlicer, Bambu Studio). Docelowo system ma też mierzyć przedmioty położone na biurku i eksportować ich obrys do SVG/DXF.
+**English** | [Polski](README.pl.md)
 
-Autor: Irek Halk · IX AI Software
+**An interactive desk built from a projector and a Kinect v1.** The computer screen is projected onto the desktop, and the Kinect tracks hands above it. Mid-air hand gestures rotate and zoom models in 3D software (Tinkercad, Fusion 360, OrcaSlicer, Bambu Studio). The long-term goal is for the system to also measure objects placed on the desk and export their outlines to SVG/DXF.
+
+Author: Irek Halk · IX AI Software
 
 <p align="center">
-<img src="docs/media/demo_orbit.gif" width="300" alt="Obracanie modelu 3D w Tinkercadzie dłonią nad blatem">
+<img src="docs/media/demo_orbit.gif" width="300" alt="Rotating a 3D model in Tinkercad with a hand above the desk">
 &nbsp;
-<img src="docs/media/stanowisko_z_gory.jpg" width="420" alt="Stanowisko z góry: monitory, Kinect na ramieniu, obraz projektora na blacie">
+<img src="docs/media/stanowisko_z_gory.jpg" width="420" alt="Workstation from above: monitors, Kinect on an arm, projected image on the desk">
 </p>
 
-<p align="center"><i>Obracanie modelu w Tinkercadzie dłonią w powietrzu nad blatem · stanowisko z góry</i><br>
-Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href="docs/media/demo_orbit_2.mp4">demo 2</a> · więcej zdjęć w <a href="docs/GALERIA.md">galerii</a></p>
+<p align="center"><i>Rotating a Tinkercad model with a hand in mid-air above the desk · workstation from above</i><br>
+Full-quality videos: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href="docs/media/demo_orbit_2.mp4">demo 2</a> · more photos in the <a href="docs/GALERIA.md">gallery</a></p>
 
-> **Stan projektu (12.2026):** gałąź `main` zawiera kod **V4.0**, czyli ostatnią wersję potwierdzoną jako działająca. Zawiera też dokumentację i plan prac. V4.0 ma znany błąd krytyczny: **zawiesza się po ok. 5 minutach**. Przyczyna jest zdiagnozowana, opis w [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md). Naprawa to pierwsze zadanie na liście ([docs/04_ROADMAPA.md](docs/04_ROADMAPA.md)).
+> **Project status (12/2026):** the `main` branch contains **V4.0**, the latest version confirmed to work, along with documentation and a work plan. V4.0 has one known critical bug: **it freezes after about 5 minutes**. The cause has been diagnosed, see [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md). Fixing it is the first item on the [roadmap](docs/04_ROADMAPA.md).
 
----
-
-## Spis treści
-
-1. [Jak to działa — w skrócie](#jak-to-działa--w-skrócie)
-2. [Sprzęt i oprogramowanie](#sprzęt-i-oprogramowanie)
-3. [Instalacja i uruchomienie](#instalacja-i-uruchomienie)
-4. [Pierwsze uruchomienie krok po kroku](#pierwsze-uruchomienie-krok-po-kroku)
-5. [Sterowanie](#sterowanie)
-6. [Struktura repozytorium](#struktura-repozytorium)
-7. [Znane problemy](#znane-problemy)
-8. [Plan rozwoju](#plan-rozwoju)
-9. [Dokumentacja szczegółowa](#dokumentacja-szczegółowa)
-10. [Inspiracje i licencje](#inspiracje-i-licencje)
+> 📝 The detailed documentation in `docs/` and the text in the diagrams are in Polish. This README is the English overview.
 
 ---
 
-## Jak to działa — w skrócie
+## Contents
 
-![Schemat stanowiska](docs/img/01_stanowisko_schemat.svg)
+1. [How it works](#how-it-works)
+2. [Hardware and software](#hardware-and-software)
+3. [Installation and running](#installation-and-running)
+4. [First run, step by step](#first-run-step-by-step)
+5. [Controls](#controls)
+6. [Repository layout](#repository-layout)
+7. [Known issues](#known-issues)
+8. [Roadmap](#roadmap)
+9. [Detailed documentation](#detailed-documentation)
+10. [Credits and licensing](#credits-and-licensing)
 
-1. **Kinect v1** podaje dwa strumienie: kolorowy obraz RGB 640×480 i mapę głębi 320×240, czyli odległość każdego punktu od kamery w mm, po 30 klatek na sekundę.
-2. Po starcie program **skanuje pusty blat** przez 90 klatek i zapamiętuje, w jakiej odległości jest stół w każdym pikselu.
-3. W każdej kolejnej klatce szuka pikseli **18–220 mm bliżej kamery niż blat**. Tak powstaje maska rzeczy nad stołem. Program łączy sąsiednie piksele w „plamy” i bierze dwie największe jako dłonie.
-4. Dłoń 28–210 mm nad blatem jest aktywna:
-   - **jedna dłoń** = obracanie widoku 3D (program wciska przycisk myszy i przesuwa kursor),
-   - **dwie dłonie** = zoom (rozsuwanie/zsuwanie dłoni generuje kółko myszy).
-5. Okno **Projector Surface** wyznacza obszar rzutowany na blat. Kalibracja 4-punktowa wiąże piksele głębi z obrazem projektora.
+---
 
-Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md).
+## How it works
 
-## Sprzęt i oprogramowanie
+![Workstation diagram](docs/img/01_stanowisko_schemat.svg)
 
-| Element | Model / wersja | Uwagi |
+1. The **Kinect v1** delivers two streams at 30 frames per second: a 640×480 RGB color image and a 320×240 depth map (the distance from the camera to each point, in mm).
+2. On startup the program **scans the empty desk** for 90 frames and remembers how far away the desk is at every pixel.
+3. In every following frame it looks for pixels that are **18–220 mm closer to the camera than the desk**. This gives a mask of things above the desk. Neighboring pixels are grouped into "blobs", and the two largest are treated as hands.
+4. A hand 28–210 mm above the desk is active:
+   - **one hand** = orbit the 3D view (the program holds a mouse button and moves the cursor),
+   - **two hands** = zoom (moving the hands apart or together generates mouse-wheel steps).
+5. The **Projector Surface** window marks the area projected onto the desk. A 4-point calibration links depth pixels to the projector image.
+
+Details, with references to the code: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md) (Polish).
+
+## Hardware and software
+
+| Item | Model / version | Notes |
 |---|---|---|
-| Sensor | Kinect v1 (Xbox 360) | z zasilaczem/adapterem USB; najlepiej port USB 2.0 |
-| Projektor | BenQ MP620P (natywnie 1024×768) | zawieszony pod sufitem, rzut z góry na blat |
-| Odległość Kinect → blat | ok. 0,85–1,0 m | z diagnostyki: MIN/MAX ≈ 800–998 mm |
-| System | Windows 10 x64 | |
-| Sterownik i biblioteka | **Kinect for Windows SDK 1.8** | `C:\Program Files\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll` |
-| Kompilacja | .NET SDK (np. 8.x) + .NET Framework 4.8 Developer Pack | projekt targetuje `net48`, x64 |
-| Edytor | VS Code | gotowe zadanie *Build + Run* w `.vscode/tasks.json` |
+| Sensor | Kinect v1 (Xbox 360) | with power supply / USB adapter; a USB 2.0 port works best |
+| Projector | BenQ MP620P (native 1024×768) | ceiling-mounted, projecting down onto the desk |
+| Kinect → desk distance | approx. 0.85–1.0 m | from the live diagnostics: MIN/MAX ≈ 800–998 mm |
+| OS | Windows 10 x64 | |
+| Driver and library | **Kinect for Windows SDK 1.8** | `C:\Program Files\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll` |
+| Build | .NET SDK (e.g. 8.x) + .NET Framework 4.8 Developer Pack | the project targets `net48`, x64 |
+| Editor | VS Code | ready-made *Build + Run* task in `.vscode/tasks.json` |
 
 <p>
-<img src="docs/media/kinect_montaz.jpg" width="32%" alt="Kinect v1 na ramieniu nad monitorem, pochylony w stronę blatu">
-<img src="docs/media/projektor_benq_mp620p.jpg" width="32%" alt="Projektor BenQ MP620P zawieszony pod sufitem">
-<img src="docs/media/tinkercad_na_blacie.jpg" width="32%" alt="Tinkercad wyświetlony na blacie">
+<img src="docs/media/kinect_montaz.jpg" width="32%" alt="Kinect v1 on an arm above the monitor, tilted towards the desk">
+<img src="docs/media/projektor_benq_mp620p.jpg" width="32%" alt="BenQ MP620P projector mounted on the ceiling">
+<img src="docs/media/tinkercad_na_blacie.jpg" width="32%" alt="Tinkercad projected onto the desk">
 </p>
 
-> ⚠️ **Sterowniki:** jeśli na tym samym komputerze instalowana była piaskownica AR **Magic Sand** (libfreenect + Zadig), Zadig mógł podmienić sterownik Kinecta na WinUSB/libusb. Wtedy Kinect SDK 1.8 nie widzi sensora albo działa niestabilnie. W *Menedżerze urządzeń* Kinect powinien być widoczny jako urządzenia „Kinect for Windows” od Microsoftu.
+> ⚠️ **Drivers:** if the **Magic Sand** AR sandbox (libfreenect + Zadig) has been installed on the same computer, Zadig may have replaced the Kinect driver with WinUSB/libusb. Kinect SDK 1.8 then either cannot see the sensor or runs unreliably. In *Device Manager* the Kinect should appear as Microsoft "Kinect for Windows" devices.
 
-## Instalacja i uruchomienie
+## Installation and running
 
 ```bat
-git clone <adres-tego-repozytorium> IX-TouchDesk
-cd IX-TouchDesk
+git clone https://github.com/ixdesignhh-Design/IX_touch-desk.git
+cd IX_touch-desk
 START_IX_TOUCHDESK.bat
 ```
 
-Skrypt `setup_and_run.bat`:
-1. kopiuje `Microsoft.Kinect.dll` z instalacji Kinect SDK 1.8 do `lib\`, jeśli jej tam nie ma (DLL nie jest trzymany w repozytorium),
-2. kasuje `bin\` i `obj\` i buduje projekt: `dotnet build IXTouchDesk.csproj -c Release -p:Platform=x64`,
-3. uruchamia `bin\x64\Release\net48\IXTouchDesk.exe`.
+The `setup_and_run.bat` script:
+1. copies `Microsoft.Kinect.dll` from the Kinect SDK 1.8 installation into `lib\` if it is not there yet (the DLL is not stored in the repository),
+2. deletes `bin\` and `obj\` and builds the project: `dotnet build IXTouchDesk.csproj -c Release -p:Platform=x64`,
+3. starts `bin\x64\Release\net48\IXTouchDesk.exe`.
 
-W VS Code wystarczy `Ctrl+Shift+B` (zadanie *Build + Run IX TouchDesk*).
+In VS Code, just press `Ctrl+Shift+B` (task *Build + Run IX TouchDesk*).
 
-## Pierwsze uruchomienie krok po kroku
+## First run, step by step
 
-1. Uprzątnij blat i zabierz ręce: zaraz po starcie Kinecta program **automatycznie skanuje stół** (ok. 3 s). Postęp widać w *LIVE DIAGNOSTICS → TABLE MAP*. W razie potrzeby powtórz skan przyciskiem **01 CALIBRATE TABLE**.
-2. **02 SHOW SURFACE**: otwiera okno Projector Surface na drugim ekranie (projektorze). Rozciągnij je tak, by pokrywało obszar roboczy na blacie.
-3. **LOCK SURFACE**: blokuje rozmiar i położenie tego okna.
-4. **03 PROJECTOR CAL 4PT**: trzymaj dłoń **nad** świecącym punktem przez ok. 0,6 s, bez dotykania blatu. Kolejność: prawy dół → prawy góra → lewy góra → lewy dół.
-5. Opcjonalnie: **03 TOUCH AREA** / **+ EXCLUSION**. Klikaj lewym przyciskiem wierzchołki wielokąta na podglądzie głębi, a prawym zamknij wielokąt. Wykluczenia przydają się dla przedmiotów stale leżących na biurku.
-6. Wybierz profil aplikacji (WINDOWS / TINKERCAD / FUSION 360 / ORCASLICER / BAMBU STUDIO).
-7. Zaznacz **ENABLE WINDOWS INPUT**: od tej chwili gesty sterują myszą.
+1. Clear the desk and keep your hands away: right after the Kinect starts, the program **scans the desk automatically** (about 3 s). Progress is shown under *LIVE DIAGNOSTICS → TABLE MAP*. To repeat the scan, press **01 CALIBRATE TABLE**.
+2. **02 SHOW SURFACE**: opens the Projector Surface window on the second screen (the projector). Stretch it to cover the working area on the desk.
+3. **LOCK SURFACE**: locks that window's size and position.
+4. **03 PROJECTOR CAL 4PT**: hold your hand **above** the glowing point for about 0.6 s, without touching the desk. Order: bottom right → top right → top left → bottom left.
+5. Optional: **03 TOUCH AREA** / **+ EXCLUSION**. Left-click polygon vertices on the depth preview, right-click to close the polygon. Exclusions are useful for objects that always sit on the desk.
+6. Choose an application profile (WINDOWS / TINKERCAD / FUSION 360 / ORCASLICER / BAMBU STUDIO).
+7. Tick **ENABLE WINDOWS INPUT**: from now on, gestures control the mouse.
 
-> Zmiana **ORIENTATION / MIRROR** po skanie stołu wymaga ponownego **01 CALIBRATE TABLE** (znany błąd, patrz niżej).
+> Changing **ORIENTATION / MIRROR** after the desk scan requires running **01 CALIBRATE TABLE** again (known bug, see below).
 
-## Sterowanie
+## Controls
 
-![Sterowanie](docs/img/05_sterowanie_gesty.svg)
+![Controls](docs/img/05_sterowanie_gesty.svg)
 
-| Gest | Działanie | Jak jest realizowane |
+| Gesture | Action | How it is implemented |
 |---|---|---|
-| 1 dłoń nad blatem, ruch | obrót widoku (orbit) | wciśnięty prawy lub środkowy przycisk (wg profilu) + ruch kursora × 2,35 |
-| 2 dłonie, rozsuwanie | przybliżenie | kółko myszy +120 co 8 px zmiany odległości |
-| 2 dłonie, zsuwanie | oddalenie | kółko myszy −120 |
-| zabranie dłoni | koniec gestu | zwolnienie przycisków myszy |
+| 1 hand above the desk, moving | rotate the view (orbit) | right or middle mouse button held (depending on profile) + cursor moved by hand motion × 2.35 |
+| 2 hands moving apart | zoom in | mouse wheel +120 per 8 px change in hand distance |
+| 2 hands moving together | zoom out | mouse wheel −120 |
+| hands removed | gesture ends | mouse buttons released |
 
-## Struktura repozytorium
+## Repository layout
 
 ```
-IX-TouchDesk/
+IX_touch-desk/
 ├── src/
-│   ├── Program.cs              start: splash → okno główne
-│   ├── MainForm.cs             całe jądro: Kinect, głębia, dłonie, gesty, kalibracja, UI
-│   ├── ProjectorSurfaceForm.cs okno rzutowane na blat + animacja kalibracji
-│   ├── SplashForm.cs           animowany ekran startowy IX
-│   └── AboutForm.cs            okno „O autorze”
-├── calibration/                plansze A4 z markerami ArUco (prototyp, niezintegrowane)
-├── docs/                       dokumentacja, analiza, plan, ilustracje
-│   └── historia/               dawne README i notatka przekazania projektu
-├── lib/                        tu trafia Microsoft.Kinect.dll (kopiowany przez skrypt)
-├── IXTouchDesk.csproj          projekt SDK-style, net48, x64, WinForms
-├── setup_and_run.bat           build + uruchomienie
-└── START_IX_TOUCHDESK.bat      skrót do powyższego
+│   ├── Program.cs              entry point: splash → main window
+│   ├── MainForm.cs             the whole core: Kinect, depth, hands, gestures, calibration, UI
+│   ├── ProjectorSurfaceForm.cs window projected onto the desk + calibration animation
+│   ├── SplashForm.cs           animated IX splash screen
+│   └── AboutForm.cs            "About" window
+├── calibration/                A4 boards with ArUco markers (prototype, not integrated yet)
+├── docs/                       documentation, analysis, plan, illustrations (Polish)
+│   ├── media/                  photos and demo videos
+│   └── historia/               earlier READMEs and the project handoff note
+├── lib/                        Microsoft.Kinect.dll goes here (copied by the script)
+├── IXTouchDesk.csproj          SDK-style project, net48, x64, WinForms
+├── setup_and_run.bat           build + run
+└── START_IX_TOUCHDESK.bat      shortcut to the above
 ```
 
-Gałęzie archiwalne (wcześniejsze eksperymenty, **nie** są wydaniami):
+Archive branches (earlier experiments, **not** releases):
 
-| Gałąź | Zawartość |
+| Branch | Contents |
 |---|---|
-| `archiwum/v4.2-test` | V4.0 + okno **GESTURES / HEIGHT METER** (`GestureForm.cs`): wysokość dłoni, wykres, PUSH/PULL/SWIPE tylko do podglądu |
-| `archiwum/v4.5-preview` | V4.0 + bufor podglądu „najnowsza klatka” + okno **VECTOR TRACE PRO** (`VectorTraceForm.cs`): otoczka wypukła, eksport SVG |
+| `archiwum/v4.2-test` | V4.0 + **GESTURES / HEIGHT METER** window (`GestureForm.cs`): hand height, live graph, PUSH/PULL/SWIPE detection (display only) |
+| `archiwum/v4.5-preview` | V4.0 + "latest frame" preview buffer + **VECTOR TRACE PRO** window (`VectorTraceForm.cs`): convex hull outline, SVG export |
 
-Obie gałęzie wychodzą z V4.0 niezależnie. **V4.5 nie zawiera zmian z V4.2.**
+Both branches start independently from V4.0. **V4.5 does not include the V4.2 changes.**
 
-## Znane problemy
+## Known issues
 
-![Problem wątków w V4.0](docs/img/02_watki_v4_0_problem.svg)
+![Threading problem in V4.0](docs/img/02_watki_v4_0_problem.svg)
 
-- **Zawieszanie po ok. 5 min.** Kinect SDK 1.8 wywołuje obsługę każdej klatki na wątku okna (sprawdzone dekompilacją `Microsoft.Kinect.dll`). Cała ciężka obróbka idzie więc tym samym wątkiem co interfejs, a zadania z klatkami kolejkują się szybciej, niż są wykonywane.
-- Przejście z 1 na 2 dłonie nie zwalnia przycisku myszy trzymanego przy obracaniu.
-- Przyciski SELECT / ROTATE / PAN / ZOOM i pole „Min hand height” nie mają wpływu na sterowanie.
-- Kalibracja projektora nie jest używana przez sterowanie, a jej sukces czyści TOUCH AREA.
-- Zmiana orientacji po skanie stołu psuje mapę stołu.
-- Przedmioty na biurku mogą zostać uznane za dłoń.
-- Wysokość dłoni liczona wzdłuż promienia kamery, a nie prostopadle do blatu.
-- Interfejs na sztywnych współrzędnych, bez obsługi skalowania DPI.
+- **Freezes after about 5 minutes.** Kinect SDK 1.8 runs the handler for every frame on the window's UI thread (confirmed by decompiling `Microsoft.Kinect.dll`). All heavy processing therefore shares a thread with the interface, and frame callbacks queue up faster than they are processed.
+- Switching from 1 to 2 hands does not release the mouse button held for orbiting.
+- The SELECT / ROTATE / PAN / ZOOM buttons and the "Min hand height" field have no effect on the controls.
+- The projector calibration is not used by the controls, and a successful calibration clears the TOUCH AREA.
+- Changing the orientation after the desk scan breaks the desk map.
+- Objects lying on the desk can be mistaken for a hand.
+- Hand height is measured along the camera ray, not perpendicular to the desk.
+- The UI uses fixed coordinates and does not handle DPI scaling.
 
-Pełna lista z numerami linii: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md).
+Full list with line numbers: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md) (Polish).
 
-## Plan rozwoju
+## Roadmap
 
-![Docelowa architektura](docs/img/03_watki_docelowe.svg)
+![Target architecture](docs/img/03_watki_docelowe.svg)
 
-1. **Stabilność:** osobny wątek przetwarzania, tylko najnowsza klatka, ponowne podłączenie Kinecta, telemetria, test ≥ 30 min.
-2. Poprawki logiczne V4.0.
-3. **Kalibracja 3D** blatu i projektora (metoda z SARndbox / Magic Sand).
-4. Przełączane tryby sterowania (3D Orbit, Air Mouse, Touch Surface, Gesture Commands, Custom).
-5. Nowy, responsywny interfejs IX z panelami RGB / Depth / Hand Mask / Height Map.
-6. Kalibracja planszami A4 (ArUco) i walidacja błędu w mm.
-7. **Vector Trace PRO:** obrys, wymiary, wysokość, SVG/DXF, rzut obrysu na blat.
+1. **Stability:** a separate processing thread, latest frame only, Kinect reconnect, telemetry, a test of at least 30 minutes.
+2. Logic fixes for V4.0.
+3. **3D calibration** of the desk and projector (method from SARndbox / Magic Sand).
+4. Switchable control modes (3D Orbit, Air Mouse, Touch Surface, Gesture Commands, Custom).
+5. A new, responsive IX interface with RGB / Depth / Hand Mask / Height Map panels.
+6. Calibration with A4 boards (ArUco) and error validation in mm.
+7. **Vector Trace PRO:** outline, dimensions, height, SVG/DXF export, outline projected back onto the desk.
 
-Szczegóły i kryteria ukończenia: [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md).
+Details and completion criteria: [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) (Polish).
 
-## Dokumentacja szczegółowa
+## Detailed documentation
 
-| Plik | Treść |
+All files below are in Polish.
+
+| File | Contents |
 |---|---|
-| [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md) | dokładny opis działania V4.0 krok po kroku, z odwołaniami do kodu |
-| [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md) | analiza błędów V4.0, ocena V4.2 i V4.5 |
-| [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md) | które rozwiązania z piaskownicy AR przenosimy i jak |
-| [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | plan prac z kryteriami ukończenia |
+| [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_DZIALA.md) | how V4.0 works, step by step, with references to the code |
+| [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md) | bug analysis of V4.0, assessment of V4.2 and V4.5 |
+| [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md) | which techniques we take from the AR sandbox and how |
+| [docs/04_ROADMAPA.md](docs/04_ROADMAPA.md) | work plan with completion criteria |
 | [docs/05_HISTORIA_WERSJI.md](docs/05_HISTORIA_WERSJI.md) | V3.2 → V4.0 → V4.2 → V4.5 |
-| [docs/GALERIA.md](docs/GALERIA.md) | zdjęcia stanowiska, zrzuty aplikacji, filmy |
-| [calibration/README.md](calibration/README.md) | plansze kalibracyjne A4 |
+| [docs/GALERIA.md](docs/GALERIA.md) | workstation photos, app screenshots, videos |
+| [calibration/README.md](calibration/README.md) | A4 calibration boards |
 
-## Inspiracje i licencje
+## Credits and licensing
 
-- **Magic Sand** (Thomas Wolf i in., GPL v2) oraz **SARndbox / Augmented Reality Sandbox** (Oliver Kreylos, UC Davis, GPL v2) to wzór dla kalibracji płaszczyzny i projektora oraz filtrowania głębi. **Nie kopiujemy ich kodu**, bo skopiowany kod GPL wymusiłby licencję GPL dla całego IX TouchDesk. Implementujemy opisane metody samodzielnie w C#. Szczegóły: [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md).
-- `Microsoft.Kinect.dll` należy do Kinect for Windows SDK 1.8 (Microsoft) i nie jest częścią repozytorium.
-- Licencja samego IX TouchDesk: **nie została jeszcze wybrana**. Do tego czasu obowiązują wszystkie prawa zastrzeżone, © IX AI Software.
+- **Magic Sand** (Thomas Wolf et al., GPL v2) and **SARndbox / Augmented Reality Sandbox** (Oliver Kreylos, UC Davis, GPL v2) are the reference for the desk-plane and projector calibration and for depth filtering. **We do not copy their code**: copied GPL code would force the whole of IX TouchDesk under the GPL. The methods are re-implemented independently in C#. Details: [docs/03_MAGIC_SAND_CO_PRZENOSIMY.md](docs/03_MAGIC_SAND_CO_PRZENOSIMY.md).
+- `Microsoft.Kinect.dll` belongs to the Kinect for Windows SDK 1.8 (Microsoft) and is not part of this repository.
+- License for IX TouchDesk itself: **not chosen yet**. Until then, all rights reserved, © IX AI Software.
