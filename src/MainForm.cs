@@ -39,6 +39,8 @@ namespace IXTouchDesk
         readonly ComboBox profile=new ComboBox();
         readonly Button modeSelect=new IxButton(), modeRotate=new IxButton(), modePan=new IxButton(), modeZoom=new IxButton();
         readonly Label gestureState=new Label();
+        GestureForm gesturePanel;
+        readonly GestureEngine gestureEngine=new GestureEngine();
 
         ProjectorSurfaceForm surface;
         readonly List<PointF> touchArea=new List<PointF>();
@@ -87,7 +89,7 @@ namespace IXTouchDesk
 
         public MainForm()
         {
-            Text="IX TouchDesk V4.0 — IX AI SOFTWARE";
+            Text="IX TouchDesk V4.2 — IX AI SOFTWARE";
             Width=1480; Height=960; MinimumSize=new Size(1250,760);
             BackColor=Bg; ForeColor=Color.White; StartPosition=FormStartPosition.CenterScreen;
             DoubleBuffered=true;
@@ -115,7 +117,7 @@ namespace IXTouchDesk
             Panel top=new Panel();top.SetBounds(0,0,1465,76);top.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;top.BackColor=Color.FromArgb(9,15,21);Controls.Add(top);
             LabelAt(top,"IX",22,10,48,46,26,FontStyle.Bold,Cyan);
             LabelAt(top,"DESIGN",70,13,150,28,18,FontStyle.Bold);
-            LabelAt(top,"TOUCHDESK / V4.0",72,42,180,20,8,FontStyle.Bold,Muted);
+            LabelAt(top,"TOUCHDESK / V4.2",72,42,180,20,8,FontStyle.Bold,Muted);
             systemState=LabelAt(top,"●  INITIALIZING",300,27,280,25,10,FontStyle.Bold,Color.Orange);
             LabelAt(top,"SPATIAL 3D CONTROL ENGINE",610,27,330,24,10,FontStyle.Bold,Cyan);
             LabelAt(top,"RGB PREVIEW / DEPTH XYZ GESTURES",1040,27,390,24,9,FontStyle.Bold,Muted);
@@ -165,14 +167,15 @@ namespace IXTouchDesk
             Button projectorCal=new IxButton();projectorCal.Text="03  PROJECTOR CAL 4PT";projectorCal.SetBounds(18,536,300,34);
             projectorCal.FlatStyle=FlatStyle.Flat;projectorCal.ForeColor=Color.White;projectorCal.BackColor=Color.FromArgb(16,29,39);
             projectorCal.FlatAppearance.BorderColor=Cyan;projectorCal.Click+=(ss,ee)=>StartProjectorCalibration();side.Controls.Add(projectorCal);
-            Button about=new Button();about.Text="ABOUT / O AUTORZE";about.SetBounds(18,576,300,30);
+            Button gestures=ButtonAt(side,"GESTURES / HEIGHT METER",18,576,300,32,(ss,ee)=>OpenGestures());
+            Button about=new Button();about.Text="ABOUT / O AUTORZE";about.SetBounds(18,610,300,30);
             about.FlatStyle=FlatStyle.Flat;about.ForeColor=Color.White;about.BackColor=Color.FromArgb(16,29,39);
             about.FlatAppearance.BorderColor=Cyan;about.Click+=(ss,ee)=>new AboutForm().ShowDialog(this);side.Controls.Add(about);
 
-            LabelAt(side,"PROJECTOR SURFACE",18,618,220,20,8,FontStyle.Bold,Cyan);
-            surfaceInfo=LabelAt(side,"SURFACE: NOT SHOWN",18,642,300,58,9,FontStyle.Bold);
-            LabelAt(side,"LIVE DIAGNOSTICS",18,704,220,20,8,FontStyle.Bold,Cyan);
-            status=LabelAt(side,"KINECT: WAITING...",18,726,300,120,9,FontStyle.Regular,Color.Gainsboro);
+            LabelAt(side,"PROJECTOR SURFACE",18,649,220,20,8,FontStyle.Bold,Cyan);
+            surfaceInfo=LabelAt(side,"SURFACE: NOT SHOWN",18,671,300,58,9,FontStyle.Bold);
+            LabelAt(side,"LIVE DIAGNOSTICS",18,732,220,20,8,FontStyle.Bold,Cyan);
+            status=LabelAt(side,"KINECT: WAITING...",18,754,300,120,9,FontStyle.Regular,Color.Gainsboro);
 
             LabelAt(this,"TOUCH AREA EDITOR",742,414,350,24,11,FontStyle.Bold);
             LabelAt(this,"1. CALIBRATE TABLE\n2. SHOW + resize PROJECTOR SURFACE\n3. LOCK SURFACE\n4. TOUCH AREA: left-click vertices, right-click closes\n5. EXCLUSION: draw obstacle zones the same way",
@@ -435,6 +438,7 @@ namespace IXTouchDesk
                 }
 
                 HandDetection[] hands=FindHandsAndContacts(contactThreshold);
+                gestureEngine.Update(hands,tableReady && calLeft==0);
                 for(int hi=0;hi<hands.Length;hi++)DrawHandMarker(hands[hi],hi);
                 if(projectorCalibrationActive)ProcessCalibrationTouch(hands);
                 else ProcessInteraction(hands,contactThreshold);
@@ -528,6 +532,13 @@ namespace IXTouchDesk
             Color hc=handIndex==0?Color.DodgerBlue:Color.Magenta;
             for(int x=h.MinX;x<=h.MaxX;x++){PutPixel(x,h.MinY,hc);PutPixel(x,h.MaxY,hc);}
             for(int y=h.MinY;y<=h.MaxY;y++){PutPixel(h.MinX,y,hc);PutPixel(h.MaxX,y,hc);}
+        }
+
+        void OpenGestures()
+        {
+            if(gesturePanel==null || gesturePanel.IsDisposed)
+                gesturePanel=new GestureForm(gestureEngine);
+            gesturePanel.Show(this);gesturePanel.BringToFront();
         }
 
         void ProcessInteraction(HandDetection[] hands,int thresholdMm)
