@@ -20,7 +20,7 @@ Magic Sand i SARndbox są na **GPL v2**. Skopiowanie lub przetłumaczenie ich ko
 
 To bezpośrednio usuwa przyczynę zawieszania V4.0.
 
-![Docelowy przepływ](img/03_watki_docelowe.svg)
+![Docelowy przepływ](img/03_target_pipeline.svg)
 
 ## 2. Filtr czasowy głębi
 
@@ -45,13 +45,13 @@ Wyświetlana wartość zmienia się dopiero, gdy nowa średnia różni się o wi
 - **wysokość dłoni = odległość prostopadła od płaszczyzny**, liczona dla każdego piksela; dłoń to piksele 18–220 mm nad płaszczyzną,
 - mapa stołu per piksel zostaje jako druga warstwa (wykrywa nierówności, podkładki itp.).
 
-Rozwiązuje to problem pochylonego Kinecta, bo wysokość przestaje zależeć od kąta patrzenia.
+Dzięki temu wysokość przestaje zależeć od tego, jak dokładnie Kinect jest wypoziomowany pod sufitem.
 
-![Schemat](img/01_stanowisko_schemat.svg)
+![Schemat](img/01_setup_side_view.svg)
 
 ## 4. Kalibracja Kinect ↔ projektor macierzą 3D
 
-![Kalibracja](img/04_kalibracja.svg)
+![Kalibracja](img/04_calibration.svg)
 
 **Jak to robi Magic Sand:**
 1. Wyznacza płaszczyznę bazową (punkt 3).

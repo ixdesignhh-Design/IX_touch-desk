@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00ff9c"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff3cc8"/></marker>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3cc8" stop-opacity=".28"/><stop offset="1" stop-color="#ff3cc8" stop-opacity=".04"/></linearGradient>
+  </defs>
+  <rect width="960" height="580" fill="#0a1118"/>
+  <text x="30" y="40" fill="#fff" font-size="22" font-weight="700">IX TouchDesk setup: side view</text>
+  <text x="30" y="63" fill="#879baa" font-size="13">Kinect v1 and the projector hang side by side under the ceiling and look down at the desk</text>
+
+  <!-- ceiling + wall -->
+  <rect x="40" y="84" width="880" height="12" fill="#2a3843"/>
+  <text x="800" y="80" fill="#55707f" font-size="12">CEILING</text>
+  <rect x="40" y="96" width="16" height="420" fill="#1b2a36"/>
+  <text x="62" y="500" fill="#55707f" font-size="12" transform="rotate(-90 62 500)">WALL</text>
+
+  <!-- desk -->
+  <rect x="56" y="440" width="864" height="16" fill="#3a4a56"/>
+  <rect x="80" y="456" width="14" height="80" fill="#2a3843"/>
+  <rect x="880" y="456" width="14" height="80" fill="#2a3843"/>
+  <text x="700" y="480" fill="#879baa" font-size="13">DESK (work plane)</text>
+
+  <!-- monitor at back of desk -->
+  <rect x="100" y="270" width="20" height="140" rx="3" fill="#24323e" stroke="#46606f"/>
+  <rect x="106" y="410" width="8" height="30" fill="#46606f"/>
+  <rect x="88" y="434" width="44" height="6" fill="#46606f"/>
+  <text x="128" y="345" fill="#879baa" font-size="12">monitor</text>
+
+  <!-- projector -->
+  <line x1="520" y1="96" x2="520" y2="118" stroke="#46606f" stroke-width="5"/>
+  <rect x="470" y="118" width="110" height="40" rx="6" fill="#1c2833" stroke="#ff3cc8" stroke-width="2"/>
+  <circle cx="525" cy="158" r="9" fill="#ff3cc8" fill-opacity=".75"/>
+  <polygon points="525,165 250,440 820,440" fill="url(#beam)"/>
+  <text x="598" y="132" fill="#ff3cc8" font-size="15" font-weight="700">PROJECTOR</text>
+  <text x="598" y="150" fill="#879baa" font-size="12">BenQ MP620P · 1024×768</text>
+
+  <!-- kinect next to projector -->
+  <line x1="390" y1="96" x2="390" y2="122" stroke="#46606f" stroke-width="5"/>
+  <g transform="translate(390,134) rotate(-10)">
+    <rect x="-48" y="-11" width="96" height="22" rx="6" fill="#111" stroke="#00d2ff" stroke-width="2"/>
+    <circle cx="-24" cy="9" r="4" fill="#ff3cc8"/><circle cx="0" cy="9" r="4" fill="#00d2ff"/><circle cx="24" cy="9" r="4" fill="#00d2ff"/>
+  </g>
+  <text x="80" y="186" fill="#00d2ff" font-size="15" font-weight="700">KINECT v1</text>
+  <text x="80" y="204" fill="#879baa" font-size="12">RGB 640×480 · depth 320×240</text>
+  <text x="80" y="220" fill="#879baa" font-size="12">30 FPS · approx. 0.85–1.0 m to desk</text><line x1="230" y1="182" x2="340" y2="140" stroke="#00d2ff" stroke-opacity=".6"/>
+  <!-- kinect FOV -->
+  <polygon points="390,146 210,440 620,440" fill="#00d2ff" fill-opacity=".07" stroke="#00d2ff" stroke-opacity=".55" stroke-dasharray="6 5"/>
+  <text x="228" y="400" fill="#00d2ff" font-size="12">depth field of view</text>
+
+  <!-- hand -->
+  <ellipse cx="560" cy="360" rx="34" ry="12" fill="#e9b48a"/>
+  <rect x="590" y="354" width="120" height="12" rx="6" fill="#e9b48a" opacity=".85"/>
+  <text x="530" y="340" fill="#fff" font-size="13" font-weight="700">HAND</text>
+
+  <!-- camera Z axis difference (pink) vs perpendicular height (green) -->
+  <line x1="390" y1="146" x2="450" y2="440" stroke="#00d2ff" stroke-width="1" stroke-opacity=".5"/>
+  <text x="432" y="236" fill="#00d2ff" font-size="11" opacity=".8" transform="rotate(78 432 236)">camera Z axis</text>
+  <line x1="552" y1="372" x2="566" y2="433" stroke="#ff3cc8" stroke-width="3" marker-end="url(#m)"/>
+  <line x1="575" y1="372" x2="575" y2="436" stroke="#00ff9c" stroke-width="3" marker-end="url(#g)"/>
+
+  <!-- info box -->
+  <rect x="640" y="196" width="290" height="150" rx="8" fill="#0e1a24" stroke="#1f3a4c"/>
+  <text x="656" y="222" fill="#fff" font-size="14" font-weight="700">Measuring hand height</text>
+  <line x1="658" y1="246" x2="688" y2="246" stroke="#ff3cc8" stroke-width="3"/>
+  <text x="698" y="250" fill="#ffb3e6" font-size="12">V4.0: depth difference in the</text>
+  <text x="698" y="266" fill="#879baa" font-size="12">same pixel, along the camera Z</text>
+  <text x="698" y="282" fill="#879baa" font-size="12">axis; error grows with tilt</text>
+  <line x1="658" y1="308" x2="688" y2="308" stroke="#00ff9c" stroke-width="3"/>
+  <text x="698" y="312" fill="#b3ffe0" font-size="12">Goal: perpendicular distance</text>
+  <text x="698" y="328" fill="#879baa" font-size="12">from the calibrated desk plane</text>
+
+  <text x="30" y="562" fill="#55707f" font-size="11">IX TouchDesk · schematic, not to scale · user sits on the right, at the front edge of the desk</text>
+</svg>

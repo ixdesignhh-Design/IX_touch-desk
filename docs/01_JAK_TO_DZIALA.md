@@ -2,7 +2,7 @@
 
 Opis dotyczy kodu na gałęzi `main` (V4.0). Odwołania `MainForm.cs:NNN` wskazują linie w [`src/MainForm.cs`](../src/MainForm.cs).
 
-![Schemat stanowiska](img/01_stanowisko_schemat.svg)
+![Schemat stanowiska](img/01_setup_side_view.svg)
 
 ## 1. Start programu
 
@@ -31,7 +31,7 @@ Dla każdego z 76 800 pikseli głębi:
 2. **Wygładzanie:** `depthFiltered = 0,7·poprzednie + 0,3·nowe` (filtr wykładniczy).
 3. **Trwałość:** licznik `validPersistence` (0–10). Piksel uznawany jest za pewny, gdy był ważny przez ≥ 3 klatki.
 4. **Skan stołu:** przez pierwsze 90 klatek (`CAL_FRAMES`) sumowane są odczyty. Mapa `table[i]` to średnia z pikseli ważnych w ≥ 2/3 klatek. Stół jest „gotowy”, gdy taką wartość ma ponad 1/3 pikseli.
-5. **Wysokość nad stołem:** `delta = table[i] − depthFiltered[i]`, w mm wzdłuż promienia kamery.
+5. **Wysokość nad stołem:** `delta = table[i] − depthFiltered[i]`, w mm wzdłuż osi Z kamery (Kinect podaje głębię jako odległość od płaszczyzny sensora). Kinect wisi pod sufitem obok projektora i patrzy w dół na blat, więc przy lekkim pochyleniu to przybliżenie wysokości nad blatem.
 6. **Maska dłoni:** piksel trafia do `handMask`, gdy stół jest gotowy, piksel jest pewny, leży w TOUCH AREA i poza wykluczeniami, nie przy krawędzi (8 px) i `18 ≤ delta ≤ 220 mm`.
 7. **Podgląd:** odcień szarości z odległości (650–1550 mm). Poza obszarem roboczym obraz jest przyciemniony.
 
@@ -45,7 +45,7 @@ Dla każdego z 76 800 pikseli głębi:
 
 ## 5. Sterowanie (`ProcessInteraction`, `MainForm.cs:533`)
 
-![Sterowanie](img/05_sterowanie_gesty.svg)
+![Sterowanie](img/05_controls.svg)
 
 Pod uwagę brane są tylko dłonie o średniej wysokości **28–210 mm** (`SPATIAL_MIN/MAX_HEIGHT_MM`).
 

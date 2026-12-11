@@ -2,7 +2,7 @@
 
 Wszystkie odwołania `MainForm.cs:NNN` dotyczą **V4.0** — pliku [`src/MainForm.cs`](../src/MainForm.cs) na gałęzi `main`.
 
-![Problem wątków w V4.0](img/02_watki_v4_0_problem.svg)
+![Problem wątków w V4.0](img/02_v4_0_threading_problem.svg)
 
 ## 0. Co zostało faktycznie sprawdzone
 
@@ -35,7 +35,7 @@ Wszystkie odwołania `MainForm.cs:NNN` dotyczą **V4.0** — pliku [`src/MainFor
 | 3 | 267–284, 317–325 | Kalibracja projektora 4 pkt liczy homografię, ale sterowanie jej **nie używa** (orbit jest względny). Używa jej tylko martwy `InjectRelativeDrag`. Na dodatek udana kalibracja **czyści TOUCH AREA** (254). |
 | 4 | 147–150 | Pole „Min hand height [mm]" zmienia tylko próg kontaktu (nieużywany). Rzeczywiste progi 28–210 mm są stałymi (65–66). |
 | 5 | 347–354, 383–400 | Mapa stołu zapisywana jest we współrzędnych **po** obrocie/odbiciu. Zmiana ORIENTATION / MIRROR po skanie stołu rozjeżdża mapę → cały stół „wygląda jak dłoń". Mapę trzymać w surowych współrzędnych sensora, transformować tylko obraz. |
-| 6 | 400, 475, 502 | Wysokość = `table − depth` wzdłuż promienia kamery, uśredniona po całej plamie (z przedramieniem). Przy pochylonym Kinekcie to nie jest wysokość prostopadła do blatu. |
+| 6 | 400, 475, 502 | Wysokość = `table − depth` wzdłuż osi Z kamery, uśredniona po całej plamie (z przedramieniem). Kinect wisi pod sufitem i patrzy w dół, ale jest lekko pochylony; bez kalibracji płaszczyzny to nie jest dokładna wysokość prostopadła, a błąd rośnie ku brzegom kadru. |
 | 7 | 409–414, 505–506 | Każdy obiekt 18–220 mm nad blatem (kubek, telefon) jest „dłonią"; wybierane są 2 największe plamy → przedmiot na biurku może uruchomić orbit. Brak rozróżnienia dłoń/przedmiot i śledzenia tożsamości dłoni między klatkami. |
 | 8 | 336, 715–720 | Automatyczny skan stołu od razu po starcie — jeśli ręka/przedmiot jest wtedy nad blatem, mapa jest zła (brak walidacji skanu). |
 | 9 | 704–713 | `ReleaseMouse` wysyła LEFT/RIGHT/MIDDLE UP zawsze, także dla przycisków, które nie były wciśnięte przez program. `mouse_event` jest przestarzałe — `SendInput`. |
@@ -67,7 +67,7 @@ Wszystkie odwołania `MainForm.cs:NNN` dotyczą **V4.0** — pliku [`src/MainFor
 
 - **Ważne: V4.5 nie zawiera zmian z V4.2** (brak `GestureForm`). Obie wersje rozgałęziają się od V4.0.
 - Bufor „latest frame" + timer 66 ms dla podglądu i statusu — dobry kierunek, ale **nie usuwa przyczyny**: przetwarzanie nadal działa na wątku UI (pkt 1). Dodatkowo `pixels.Clone()` alokuje 1,2 MB na każdą klatkę RGB w stercie dużych obiektów (presja GC).
-- Vector Trace: plama największego obiektu 20–350 mm nad blatem → **otoczka wypukła**, skala mm/piksel wpisywana ręcznie (przy pochylonym Kinekcie i perspektywie skala nie jest stała w kadrze — wymiary niewiarygodne), dłoń też liczy się jako obiekt, eksport tylko SVG, brak DXF, brak wysokości obiektu, brak otworów. `GetLargestOutline` jest wołane w `Paint` co 250 ms na wątku UI.
+- Vector Trace: plama największego obiektu 20–350 mm nad blatem → **otoczka wypukła**, skala mm/piksel wpisywana ręcznie (przez perspektywę i pochylenie Kinecta skala nie jest stała w kadrze i zależy od wysokości obiektu — wymiary niewiarygodne), dłoń też liczy się jako obiekt, eksport tylko SVG, brak DXF, brak wysokości obiektu, brak otworów. `GetLargestOutline` jest wołane w `Paint` co 250 ms na wątku UI.
 - Layout: `rgb` zakotwiczony do 4 krawędzi, a etykiety pod nim i obok nie → przy zmianie rozmiaru elementy na siebie nachodzą; to nie jest jeszcze responsywny UI.
 
 ## 6. Plansze kalibracyjne (PDF)

@@ -9,7 +9,7 @@ Author: Irek Halk · IX AI Software
 <p align="center">
 <img src="docs/media/demo_orbit.gif" width="300" alt="Rotating a 3D model in Tinkercad with a hand above the desk">
 &nbsp;
-<img src="docs/media/stanowisko_z_gory.jpg" width="420" alt="Workstation from above: monitors, Kinect on an arm, projected image on the desk">
+<img src="docs/media/setup_top_view.jpg" width="420" alt="Workstation from above: monitors and the image projected onto the desk">
 </p>
 
 <p align="center"><i>Rotating a Tinkercad model with a hand in mid-air above the desk · workstation from above</i><br>
@@ -17,7 +17,7 @@ Full-quality videos: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href
 
 > **Project status (12/2026):** the `main` branch contains **V4.0**, the latest version confirmed to work, along with documentation and a work plan. V4.0 has one known critical bug: **it freezes after about 5 minutes**. The cause has been diagnosed, see [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md). Fixing it is the first item on the [roadmap](docs/04_ROADMAPA.md).
 
-> 📝 The detailed documentation in `docs/` and the text in the diagrams are in Polish. This README is the English overview.
+> 📝 The detailed documentation in `docs/` is in Polish; this README is the English overview. All diagrams are in English.
 
 ---
 
@@ -38,7 +38,7 @@ Full-quality videos: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a href
 
 ## How it works
 
-![Workstation diagram](docs/img/01_stanowisko_schemat.svg)
+![Workstation diagram](docs/img/01_setup_side_view.svg)
 
 1. The **Kinect v1** delivers two streams at 30 frames per second: a 640×480 RGB color image and a 320×240 depth map (the distance from the camera to each point, in mm).
 2. On startup the program **scans the empty desk** for 90 frames and remembers how far away the desk is at every pixel.
@@ -56,6 +56,7 @@ Details, with references to the code: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_
 |---|---|---|
 | Sensor | Kinect v1 (Xbox 360) | with power supply / USB adapter; a USB 2.0 port works best |
 | Projector | BenQ MP620P (native 1024×768) | ceiling-mounted, projecting down onto the desk |
+| Mounting | Kinect and projector side by side under the ceiling | both face down at the desk; the Kinect is slightly tilted |
 | Kinect → desk distance | approx. 0.85–1.0 m | from the live diagnostics: MIN/MAX ≈ 800–998 mm |
 | OS | Windows 10 x64 | |
 | Driver and library | **Kinect for Windows SDK 1.8** | `C:\Program Files\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll` |
@@ -63,9 +64,9 @@ Details, with references to the code: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_
 | Editor | VS Code | ready-made *Build + Run* task in `.vscode/tasks.json` |
 
 <p>
-<img src="docs/media/kinect_montaz.jpg" width="32%" alt="Kinect v1 on an arm above the monitor, tilted towards the desk">
-<img src="docs/media/projektor_benq_mp620p.jpg" width="32%" alt="BenQ MP620P projector mounted on the ceiling">
-<img src="docs/media/tinkercad_na_blacie.jpg" width="32%" alt="Tinkercad projected onto the desk">
+<img src="docs/media/kinect_ceiling_mount.jpg" width="32%" alt="Kinect v1 hanging from the ceiling next to the projector, facing down at the desk">
+<img src="docs/media/projector_benq_mp620p.jpg" width="32%" alt="BenQ MP620P projector mounted on the ceiling">
+<img src="docs/media/tinkercad_on_desk.jpg" width="32%" alt="Tinkercad projected onto the desk">
 </p>
 
 > ⚠️ **Drivers:** if the **Magic Sand** AR sandbox (libfreenect + Zadig) has been installed on the same computer, Zadig may have replaced the Kinect driver with WinUSB/libusb. Kinect SDK 1.8 then either cannot see the sensor or runs unreliably. In *Device Manager* the Kinect should appear as Microsoft "Kinect for Windows" devices.
@@ -99,7 +100,7 @@ In VS Code, just press `Ctrl+Shift+B` (task *Build + Run IX TouchDesk*).
 
 ## Controls
 
-![Controls](docs/img/05_sterowanie_gesty.svg)
+![Controls](docs/img/05_controls.svg)
 
 | Gesture | Action | How it is implemented |
 |---|---|---|
@@ -139,7 +140,7 @@ Both branches start independently from V4.0. **V4.5 does not include the V4.2 ch
 
 ## Known issues
 
-![Threading problem in V4.0](docs/img/02_watki_v4_0_problem.svg)
+![Threading problem in V4.0](docs/img/02_v4_0_threading_problem.svg)
 
 - **Freezes after about 5 minutes.** Kinect SDK 1.8 runs the handler for every frame on the window's UI thread (confirmed by decompiling `Microsoft.Kinect.dll`). All heavy processing therefore shares a thread with the interface, and frame callbacks queue up faster than they are processed.
 - Switching from 1 to 2 hands does not release the mouse button held for orbiting.
@@ -147,14 +148,14 @@ Both branches start independently from V4.0. **V4.5 does not include the V4.2 ch
 - The projector calibration is not used by the controls, and a successful calibration clears the TOUCH AREA.
 - Changing the orientation after the desk scan breaks the desk map.
 - Objects lying on the desk can be mistaken for a hand.
-- Hand height is measured along the camera ray, not perpendicular to the desk.
+- Hand height is a depth difference along the camera's Z axis, not the perpendicular distance from the desk plane. It is exact only if the Kinect looks straight down; with any tilt the error grows towards the edges of the image.
 - The UI uses fixed coordinates and does not handle DPI scaling.
 
 Full list with line numbers: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md) (Polish).
 
 ## Roadmap
 
-![Target architecture](docs/img/03_watki_docelowe.svg)
+![Target architecture](docs/img/03_target_pipeline.svg)
 
 1. **Stability:** a separate processing thread, latest frame only, Kinect reconnect, telemetry, a test of at least 30 minutes.
 2. Logic fixes for V4.0.

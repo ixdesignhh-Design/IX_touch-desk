@@ -9,7 +9,7 @@ Autor: Irek Halk · IX AI Software
 <p align="center">
 <img src="docs/media/demo_orbit.gif" width="300" alt="Obracanie modelu 3D w Tinkercadzie dłonią nad blatem">
 &nbsp;
-<img src="docs/media/stanowisko_z_gory.jpg" width="420" alt="Stanowisko z góry: monitory, Kinect na ramieniu, obraz projektora na blacie">
+<img src="docs/media/setup_top_view.jpg" width="420" alt="Stanowisko z góry: monitory i obraz projektora na blacie">
 </p>
 
 <p align="center"><i>Obracanie modelu w Tinkercadzie dłonią w powietrzu nad blatem · stanowisko z góry</i><br>
@@ -36,7 +36,7 @@ Filmy w pełnej jakości: <a href="docs/media/demo_orbit_1.mp4">demo 1</a> · <a
 
 ## Jak to działa — w skrócie
 
-![Schemat stanowiska](docs/img/01_stanowisko_schemat.svg)
+![Schemat stanowiska](docs/img/01_setup_side_view.svg)
 
 1. **Kinect v1** podaje dwa strumienie: kolorowy obraz RGB 640×480 i mapę głębi 320×240, czyli odległość każdego punktu od kamery w mm, po 30 klatek na sekundę.
 2. Po starcie program **skanuje pusty blat** przez 90 klatek i zapamiętuje, w jakiej odległości jest stół w każdym pikselu.
@@ -54,6 +54,7 @@ Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_D
 |---|---|---|
 | Sensor | Kinect v1 (Xbox 360) | z zasilaczem/adapterem USB; najlepiej port USB 2.0 |
 | Projektor | BenQ MP620P (natywnie 1024×768) | zawieszony pod sufitem, rzut z góry na blat |
+| Montaż | Kinect i projektor obok siebie pod sufitem | oba skierowane w dół na blat; Kinect lekko pochylony |
 | Odległość Kinect → blat | ok. 0,85–1,0 m | z diagnostyki: MIN/MAX ≈ 800–998 mm |
 | System | Windows 10 x64 | |
 | Sterownik i biblioteka | **Kinect for Windows SDK 1.8** | `C:\Program Files\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll` |
@@ -61,9 +62,9 @@ Szczegóły, z odwołaniami do kodu: [docs/01_JAK_TO_DZIALA.md](docs/01_JAK_TO_D
 | Edytor | VS Code | gotowe zadanie *Build + Run* w `.vscode/tasks.json` |
 
 <p>
-<img src="docs/media/kinect_montaz.jpg" width="32%" alt="Kinect v1 na ramieniu nad monitorem, pochylony w stronę blatu">
-<img src="docs/media/projektor_benq_mp620p.jpg" width="32%" alt="Projektor BenQ MP620P zawieszony pod sufitem">
-<img src="docs/media/tinkercad_na_blacie.jpg" width="32%" alt="Tinkercad wyświetlony na blacie">
+<img src="docs/media/kinect_ceiling_mount.jpg" width="32%" alt="Kinect v1 pod sufitem obok projektora, skierowany w dół na blat">
+<img src="docs/media/projector_benq_mp620p.jpg" width="32%" alt="Projektor BenQ MP620P zawieszony pod sufitem">
+<img src="docs/media/tinkercad_on_desk.jpg" width="32%" alt="Tinkercad wyświetlony na blacie">
 </p>
 
 > ⚠️ **Sterowniki:** jeśli na tym samym komputerze instalowana była piaskownica AR **Magic Sand** (libfreenect + Zadig), Zadig mógł podmienić sterownik Kinecta na WinUSB/libusb. Wtedy Kinect SDK 1.8 nie widzi sensora albo działa niestabilnie. W *Menedżerze urządzeń* Kinect powinien być widoczny jako urządzenia „Kinect for Windows” od Microsoftu.
@@ -97,7 +98,7 @@ W VS Code wystarczy `Ctrl+Shift+B` (zadanie *Build + Run IX TouchDesk*).
 
 ## Sterowanie
 
-![Sterowanie](docs/img/05_sterowanie_gesty.svg)
+![Sterowanie](docs/img/05_controls.svg)
 
 | Gest | Działanie | Jak jest realizowane |
 |---|---|---|
@@ -136,7 +137,7 @@ Obie gałęzie wychodzą z V4.0 niezależnie. **V4.5 nie zawiera zmian z V4.2.**
 
 ## Znane problemy
 
-![Problem wątków w V4.0](docs/img/02_watki_v4_0_problem.svg)
+![Problem wątków w V4.0](docs/img/02_v4_0_threading_problem.svg)
 
 - **Zawieszanie po ok. 5 min.** Kinect SDK 1.8 wywołuje obsługę każdej klatki na wątku okna (sprawdzone dekompilacją `Microsoft.Kinect.dll`). Cała ciężka obróbka idzie więc tym samym wątkiem co interfejs, a zadania z klatkami kolejkują się szybciej, niż są wykonywane.
 - Przejście z 1 na 2 dłonie nie zwalnia przycisku myszy trzymanego przy obracaniu.
@@ -144,14 +145,14 @@ Obie gałęzie wychodzą z V4.0 niezależnie. **V4.5 nie zawiera zmian z V4.2.**
 - Kalibracja projektora nie jest używana przez sterowanie, a jej sukces czyści TOUCH AREA.
 - Zmiana orientacji po skanie stołu psuje mapę stołu.
 - Przedmioty na biurku mogą zostać uznane za dłoń.
-- Wysokość dłoni liczona wzdłuż promienia kamery, a nie prostopadle do blatu.
+- Wysokość dłoni to różnica głębi wzdłuż osi Z kamery, a nie odległość prostopadła od płaszczyzny blatu. Jest dokładna tylko wtedy, gdy Kinect patrzy idealnie pionowo w dół; przy pochyleniu błąd rośnie ku brzegom kadru.
 - Interfejs na sztywnych współrzędnych, bez obsługi skalowania DPI.
 
 Pełna lista z numerami linii: [docs/02_ANALIZA_V4_0.md](docs/02_ANALIZA_V4_0.md).
 
 ## Plan rozwoju
 
-![Docelowa architektura](docs/img/03_watki_docelowe.svg)
+![Docelowa architektura](docs/img/03_target_pipeline.svg)
 
 1. **Stabilność:** osobny wątek przetwarzania, tylko najnowsza klatka, ponowne podłączenie Kinecta, telemetria, test ≥ 30 min.
 2. Poprawki logiczne V4.0.

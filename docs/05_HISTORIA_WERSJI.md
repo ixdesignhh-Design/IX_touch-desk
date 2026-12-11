@@ -9,4 +9,6 @@
 
 Wszystkie trzy wersje (V4.0, V4.2, V4.5) **kompilują się** bez błędów (sprawdzone 11.12.2026). Na sprzęcie przetestowana jest tylko V4.0.
 
+**Korekta:** notatka przekazania opisuje Kinect jako zamontowany „wysoko nad monitorem”. W rzeczywistości Kinect wisi pod sufitem obok projektora i patrzy w dół na blat (patrz [GALERIA.md](GALERIA.md)).
+
 Oryginalne opisy wersji są w [historia/](historia/), razem z notatką przekazania projektu ([historia/PRZENIESIENIE_CZATU_IX_TOUCHDESK.md](historia/PRZENIESIENIE_CZATU_IX_TOUCHDESK.md)).
