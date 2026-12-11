@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"Build + Run IX TouchDesk","type":"shell","command":"${workspaceFolder}\\setup_and_run.bat","problemMatcher":"$msCompile","group":{"kind":"build","isDefault":true}}]}
