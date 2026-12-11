@@ -39,6 +39,12 @@ namespace IXTouchDesk
         readonly ComboBox profile=new ComboBox();
         readonly Button modeSelect=new IxButton(), modeRotate=new IxButton(), modePan=new IxButton(), modeZoom=new IxButton();
         readonly Label gestureState=new Label();
+        VectorTraceForm traceForm;
+        readonly VectorTraceEngine traceEngine=new VectorTraceEngine(DW,DH);
+        readonly System.Windows.Forms.Timer previewTimer=new System.Windows.Forms.Timer();
+        readonly object previewLock=new object();
+        byte[] pendingRgb, pendingDepth;
+        bool pendingStatus; string pendingStatusText;
 
         ProjectorSurfaceForm surface;
         readonly List<PointF> touchArea=new List<PointF>();
@@ -87,12 +93,15 @@ namespace IXTouchDesk
 
         public MainForm()
         {
-            Text="IX TouchDesk V4.0 — IX AI SOFTWARE";
-            Width=1480; Height=960; MinimumSize=new Size(1250,760);
+            Text="IX TouchDesk V4.5 — IX AI SOFTWARE";
+            Width=1480; Height=960; MinimumSize=new Size(920,660);
             BackColor=Bg; ForeColor=Color.White; StartPosition=FormStartPosition.CenterScreen;
             DoubleBuffered=true;
             BuildUi();
-            FormClosed+=(s,e)=>Stop();
+            previewTimer.Interval=66;
+            previewTimer.Tick+=(s,e)=>FlushPreviews();
+            previewTimer.Start();
+            FormClosed+=(s,e)=>{previewTimer.Stop();Stop();};
             Shown+=(s,e)=>Start();
         }
 
@@ -115,18 +124,19 @@ namespace IXTouchDesk
             Panel top=new Panel();top.SetBounds(0,0,1465,76);top.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;top.BackColor=Color.FromArgb(9,15,21);Controls.Add(top);
             LabelAt(top,"IX",22,10,48,46,26,FontStyle.Bold,Cyan);
             LabelAt(top,"DESIGN",70,13,150,28,18,FontStyle.Bold);
-            LabelAt(top,"TOUCHDESK / V4.0",72,42,180,20,8,FontStyle.Bold,Muted);
+            LabelAt(top,"TOUCHDESK / V4.5",72,42,180,20,8,FontStyle.Bold,Muted);
             systemState=LabelAt(top,"●  INITIALIZING",300,27,280,25,10,FontStyle.Bold,Color.Orange);
             LabelAt(top,"SPATIAL 3D CONTROL ENGINE",610,27,330,24,10,FontStyle.Bold,Cyan);
             LabelAt(top,"RGB PREVIEW / DEPTH XYZ GESTURES",1040,27,390,24,9,FontStyle.Bold,Muted);
 
-            rgb.SetBounds(20,94,700,525);rgb.SizeMode=PictureBoxSizeMode.Zoom;rgb.BackColor=Color.Black;Controls.Add(rgb);
-            dep.SetBounds(742,94,350,263);dep.SizeMode=PictureBoxSizeMode.Zoom;dep.BackColor=Color.Black;dep.MouseClick+=DepthMouseClick;Controls.Add(dep);
+            rgb.SetBounds(20,94,700,525);rgb.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Right;rgb.SizeMode=PictureBoxSizeMode.Zoom;rgb.BackColor=Color.Black;Controls.Add(rgb);
+            dep.SetBounds(742,94,350,263);dep.Anchor=AnchorStyles.Right|AnchorStyles.Top;dep.SizeMode=PictureBoxSizeMode.Zoom;dep.BackColor=Color.Black;dep.MouseClick+=DepthMouseClick;Controls.Add(dep);
             LabelAt(this,"RGB / OPTICAL PREVIEW — NOT USED FOR TOUCH",28,625,500,22,8,FontStyle.Bold,Cyan);
             LabelAt(this,"DEPTH / TABLE + ROI + CONTACT",750,364,340,22,8,FontStyle.Bold,Cyan);
 
-            Panel side=new Panel();side.SetBounds(1110,94,335,760);side.Anchor=AnchorStyles.Top|AnchorStyles.Right|AnchorStyles.Bottom;side.BackColor=Card;Controls.Add(side);
+            Panel side=new Panel();side.SetBounds(1110,94,335,760);side.Anchor=AnchorStyles.Top|AnchorStyles.Right|AnchorStyles.Bottom;side.AutoScroll=true;side.BackColor=Card;Controls.Add(side);
             LabelAt(side,"IX CONTROL MATRIX",18,16,280,28,12,FontStyle.Bold);
+            ButtonAt(side,"VECTOR TRACE PRO",18,810,300,38,(s,e)=>OpenTrace());
             LabelAt(side,"CALIBRATION PIPELINE",18,52,250,20,8,FontStyle.Bold,Cyan);
 
             calibrate=ButtonAt(side,"01  CALIBRATE TABLE",18,80,145,42,(s,e)=>StartCalibration());
@@ -364,7 +374,7 @@ namespace IXTouchDesk
                     int si=(q.Y*CW+q.X)*4;int di=(y*CW+x)*4;
                     colorDisplay[di]=colorRaw[si];colorDisplay[di+1]=colorRaw[si+1];colorDisplay[di+2]=colorRaw[si+2];colorDisplay[di+3]=255;
                 }
-                SetImage(rgb,MakeBitmap(colorDisplay,CW,CH));
+                QueuePreview(true,colorDisplay);
             }
             TickFps();
         }
@@ -441,7 +451,8 @@ namespace IXTouchDesk
                 DrawOverlay(touchArea,Cyan);
                 for(int z=0;z<exclusions.Count;z++)DrawOverlay(exclusions[z],Color.Red);
                 DrawOverlay(drawing,editMode==EditMode.Exclusion?Color.Red:Color.Yellow);
-                SetImage(dep,MakeBitmap(depthDisplay,DW,DH));
+                QueuePreview(false,depthDisplay);
+                if(traceForm!=null && !traceForm.IsDisposed)traceEngine.Update(depthFiltered,table,tableReady);
 
                 double rawPct=100.0*valid/(DW*DH);
                 double stablePct=100.0*stablePixels/(DW*DH);
@@ -800,11 +811,35 @@ namespace IXTouchDesk
             depthDisplay[p]=c.B;depthDisplay[p+1]=c.G;depthDisplay[p+2]=c.R;depthDisplay[p+3]=255;
         }
 
+        void OpenTrace()
+        {
+            if(traceForm==null||traceForm.IsDisposed)traceForm=new VectorTraceForm(traceEngine);
+            traceForm.Show(this);traceForm.BringToFront();
+        }
+        void QueuePreview(bool isRgb,byte[] pixels)
+        {
+            // Latest-frame-only buffer: the Kinect callback never enqueues UI delegates.
+            lock(previewLock)
+            {
+                if(isRgb)pendingRgb=(byte[])pixels.Clone();
+                else pendingDepth=(byte[])pixels.Clone();
+            }
+        }
+        void FlushPreviews()
+        {
+            byte[] c,d;string st;
+            lock(previewLock)
+            {
+                c=pendingRgb;d=pendingDepth;st=pendingStatusText;
+                pendingRgb=null;pendingDepth=null;pendingStatusText=null;
+            }
+            if(c!=null)SetImage(rgb,MakeBitmap(c,CW,CH));
+            if(d!=null)SetImage(dep,MakeBitmap(d,DW,DH));
+            if(st!=null&&!status.IsDisposed)status.Text=st;
+        }
         void SetStatusText(string value)
         {
-            if(status==null||status.IsDisposed)return;
-            if(status.InvokeRequired){status.BeginInvoke((Action)(()=>status.Text=value));return;}
-            status.Text=value;
+            lock(previewLock)pendingStatusText=value;
         }
 
         void TickFps()
